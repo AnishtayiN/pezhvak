@@ -29,7 +29,22 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 
+      - name: Decode signing keystore from secrets
+        env:
+          KS_BASE64: ${{ secrets.SIGNING_KEYSTORE_BASE64 }}
+        run: |
+          if [ -z "$KS_BASE64" ]; then
+            echo "::error::SIGNING_KEYSTORE_BASE64 secret is missing"
+            exit 1
+          fi
+          printf '%s' "$KS_BASE64" | base64 -d > "$RUNNER_TEMP/release.keystore"
+
       - name: Unit tests, lint and release APK
+        env:
+          PEZHVAK_KEYSTORE_PATH: ${{ runner.temp }}/release.keystore
+          PEZHVAK_KEYSTORE_PASSWORD: ${{ secrets.SIGNING_STORE_PASSWORD }}
+          PEZHVAK_KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
+          PEZHVAK_KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
         run: ./gradlew testReleaseUnitTest lintRelease assembleRelease --no-daemon --stacktrace
 
       - name: Upload APK artifact

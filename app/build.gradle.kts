@@ -17,12 +17,20 @@ android {
         resourceConfigurations += listOf("fa")
     }
 
+    // Release signing comes from environment variables. CI decodes the keystore
+    // from GitHub Actions secrets at build time; the key itself is never committed.
+    // Without these variables the release build is unsigned (local development only).
+    val signingKeystorePath = System.getenv("PEZHVAK_KEYSTORE_PATH")
+    val hasReleaseSigning = signingKeystorePath != null && file(signingKeystorePath).exists()
+
     signingConfigs {
-        create("release") {
-            storeFile = file("../ava.keystore")
-            storePassword = "ava-music-2026"
-            keyAlias = "ava"
-            keyPassword = "ava-music-2026"
+        if (hasReleaseSigning) {
+            create("release") {
+                storeFile = file(signingKeystorePath!!)
+                storePassword = System.getenv("PEZHVAK_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("PEZHVAK_KEY_ALIAS")
+                keyPassword = System.getenv("PEZHVAK_KEY_PASSWORD")
+            }
         }
     }
 
@@ -31,7 +39,9 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            signingConfig = signingConfigs.getByName("release")
+            if (hasReleaseSigning) {
+                signingConfig = signingConfigs.getByName("release")
+            }
         }
         debug {
             applicationIdSuffix = ".debug"

@@ -11,3 +11,6 @@ local.properties
 
 # Logs
 *.log
+# Signing keys must never be committed (CI uses GitHub Actions secrets)
+*.keystore
+*.jks
