@@ -53,6 +53,7 @@ fun MiniPlayer(
     onTogglePlay: () -> Unit,
     onNext: () -> Unit,
     modifier: Modifier = Modifier,
+    coverRev: Int = 0,
 ) {
     val extras = LocalAvaExtras.current
     val interaction = remember { MutableInteractionSource() }
@@ -77,7 +78,7 @@ fun MiniPlayer(
                     .padding(horizontal = 10.dp, vertical = 9.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                SongArtwork(song, Modifier.size(46.dp), corner = 13.dp, maxPx = 128)
+                SongArtwork(song, Modifier.size(46.dp), corner = 13.dp, maxPx = 128, coverRev = coverRev)
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
                     Text(

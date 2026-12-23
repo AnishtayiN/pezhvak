@@ -22,6 +22,15 @@ object SleepTimer {
     private val _remainingSec = MutableStateFlow<Long?>(null)
     val remainingSec: StateFlow<Long?> = _remainingSec
 
+    /** "تا پایان آهنگ" mode: pause when the current track ends. */
+    private val _endOfTrackActive = MutableStateFlow(false)
+    val endOfTrackActive: StateFlow<Boolean> = _endOfTrackActive
+
+    fun startEndOfTrack() {
+        cancel()
+        _endOfTrackActive.value = true
+    }
+
     fun start(minutes: Int, controllerProvider: () -> MediaController?) {
         cancel()
         job = scope.launch {
@@ -52,5 +61,6 @@ object SleepTimer {
         job?.cancel()
         job = null
         _remainingSec.value = null
+        _endOfTrackActive.value = false
     }
 }

@@ -6,12 +6,14 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import ava.music.App
 import ava.music.R
 import ava.music.data.Song
 import coil.compose.AsyncImage
@@ -19,8 +21,9 @@ import coil.request.ImageRequest
 import coil.size.Size
 
 /**
- * Lazy, crash-proof artwork. Coil downsamples to [maxPx], so oversized or
- * broken images can never OOM or crash; failures fall back to the default art.
+ * Lazy, crash-proof artwork. Custom covers (app-private storage) win over
+ * embedded album art. Coil downsamples to [maxPx]; failures fall back to the
+ * default art. [coverRev] forces a reload after a cover is set/removed.
  */
 @Composable
 fun SongArtwork(
@@ -28,8 +31,14 @@ fun SongArtwork(
     modifier: Modifier = Modifier,
     corner: Dp = 14.dp,
     maxPx: Int = 256,
+    coverRev: Int = 0,
 ) {
     val context = LocalContext.current
+    val data = remember(song?.id, coverRev) {
+        song?.let {
+            (context.applicationContext as App).coverStore.songCoverUri(it.id) ?: it.artworkUri
+        }
+    }
     Box(
         modifier
             .clip(RoundedCornerShape(corner))
@@ -37,7 +46,7 @@ fun SongArtwork(
     ) {
         AsyncImage(
             model = ImageRequest.Builder(context)
-                .data(song?.artworkUri)
+                .data(data)
                 .size(Size(maxPx, maxPx))
                 .placeholder(R.drawable.artwork_placeholder)
                 .error(R.drawable.artwork_placeholder)

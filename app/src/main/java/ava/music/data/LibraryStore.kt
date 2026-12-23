@@ -87,6 +87,25 @@ class LibraryStore(context: Context) {
         prefs.edit().remove(KEY_RECENT_SEARCHES).apply()
     }
 
+    /** Restore everything from a backup (replaces current data). */
+    fun importAll(
+        playlists: List<Playlist>,
+        favorites: Set<Long>,
+        recentPlayed: List<Long>,
+        recentSearches: List<String>,
+    ) {
+        _playlists.value = playlists
+        _favorites.value = favorites
+        _recentPlayed.value = recentPlayed
+        _recentSearches.value = recentSearches
+        prefs.edit()
+            .putString(KEY_PLAYLISTS, PlaylistCodec.encode(playlists))
+            .putString(KEY_FAV, PlaylistCodec.encodeIds(favorites))
+            .putString(KEY_RECENT_PLAYED, PlaylistCodec.encodeIdList(recentPlayed))
+            .putString(KEY_RECENT_SEARCHES, PlaylistCodec.encodeStrings(recentSearches))
+            .apply()
+    }
+
     private fun persistPlaylists() {
         prefs.edit().putString(KEY_PLAYLISTS, PlaylistCodec.encode(_playlists.value)).apply()
     }

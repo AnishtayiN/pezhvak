@@ -15,10 +15,19 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.PlaylistPlay
+import androidx.compose.material.icons.automirrored.rounded.QueueMusic
 import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.Album
+import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.FavoriteBorder
+import androidx.compose.material.icons.rounded.HideImage
+import androidx.compose.material.icons.rounded.Image
+import androidx.compose.material.icons.rounded.Mic
+import androidx.compose.material.icons.rounded.MusicNote
+import androidx.compose.material.icons.rounded.Phone
 import androidx.compose.material.icons.rounded.PlaylistRemove
+import androidx.compose.material.icons.rounded.SkipNext
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -49,6 +58,17 @@ fun SongOptionsSheet(
     onAddToPlaylist: (Playlist) -> Unit,
     onCreatePlaylist: () -> Unit,
     onRemoveFromPlaylist: (() -> Unit)? = null,
+    hasCustomCover: Boolean = false,
+    coverRev: Int = 0,
+    onPlayNext: () -> Unit = {},
+    onAddToQueue: () -> Unit = {},
+    onPickCover: () -> Unit = {},
+    onRemoveCover: () -> Unit = {},
+    onLyrics: () -> Unit = {},
+    onEditTags: () -> Unit = {},
+    onOpenArtist: () -> Unit = {},
+    onOpenAlbum: () -> Unit = {},
+    onRingtone: () -> Unit = {},
 ) {
     val extras = LocalAvaExtras.current
     ModalBottomSheet(
@@ -59,7 +79,7 @@ fun SongOptionsSheet(
     ) {
         Column(Modifier.navigationBarsPadding().verticalScroll(rememberScrollState())) {
             Row(Modifier.padding(horizontal = 20.dp), verticalAlignment = Alignment.CenterVertically) {
-                SongArtwork(song, Modifier.size(54.dp), corner = 15.dp, maxPx = 128)
+                SongArtwork(song, Modifier.size(54.dp), corner = 15.dp, maxPx = 128, coverRev = coverRev)
                 Spacer(Modifier.width(14.dp))
                 Column(Modifier.weight(1f)) {
                     Text(song.title, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -76,6 +96,17 @@ fun SongOptionsSheet(
                 label = if (isFavorite) "حذف از علاقه‌مندی‌ها" else "افزودن به علاقه‌مندی‌ها",
                 tint = if (isFavorite) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.onSurface,
             ) { onToggleFavorite() }
+            SheetAction(Icons.Rounded.SkipNext, "پخش بعدی", MaterialTheme.colorScheme.onSurface) { onPlayNext() }
+            SheetAction(Icons.AutoMirrored.Rounded.QueueMusic, "افزودن به صف پخش", MaterialTheme.colorScheme.onSurface) { onAddToQueue() }
+            SheetAction(Icons.Rounded.Image, if (hasCustomCover) "تغییر عکس کاور" else "انتخاب عکس کاور", MaterialTheme.colorScheme.onSurface) { onPickCover() }
+            if (hasCustomCover) {
+                SheetAction(Icons.Rounded.HideImage, "حذف عکس کاور (بازگشت به کاور اصلی)", MaterialTheme.colorScheme.onSurface) { onRemoveCover() }
+            }
+            SheetAction(Icons.Rounded.MusicNote, "متن آهنگ", MaterialTheme.colorScheme.onSurface) { onLyrics() }
+            SheetAction(Icons.Rounded.Edit, "ویرایش اطلاعات (در برنامه)", MaterialTheme.colorScheme.onSurface) { onEditTags() }
+            SheetAction(Icons.Rounded.Mic, "صفحه خواننده", MaterialTheme.colorScheme.onSurface) { onOpenArtist() }
+            SheetAction(Icons.Rounded.Album, "صفحه آلبوم", MaterialTheme.colorScheme.onSurface) { onOpenAlbum() }
+            SheetAction(Icons.Rounded.Phone, "ساخت زنگ از این آهنگ", MaterialTheme.colorScheme.onSurface) { onRingtone() }
             if (onRemoveFromPlaylist != null) {
                 SheetAction(Icons.Rounded.PlaylistRemove, "حذف از این فهرست", MaterialTheme.colorScheme.onSurface) {
                     onRemoveFromPlaylist()

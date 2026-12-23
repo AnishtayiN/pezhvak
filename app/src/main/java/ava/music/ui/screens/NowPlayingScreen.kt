@@ -17,6 +17,8 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -36,11 +38,15 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.PlaylistAdd
+import androidx.compose.material.icons.automirrored.rounded.QueueMusic
 import androidx.compose.material.icons.rounded.Album
 import androidx.compose.material.icons.rounded.Bedtime
+import androidx.compose.material.icons.rounded.DirectionsCar
 import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.FavoriteBorder
+import androidx.compose.material.icons.rounded.GraphicEq
+import androidx.compose.material.icons.rounded.Lyrics
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Repeat
@@ -70,6 +76,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextAlign
@@ -100,16 +107,29 @@ fun NowPlayingScreen(
     vm: AppViewModel,
     onBack: () -> Unit,
     onAddToPlaylist: (Song) -> Unit,
+    onLyrics: () -> Unit = {},
+    onOpenQueue: () -> Unit = {},
+    onOpenCar: () -> Unit = {},
 ) {
     val ui by vm.playerUi.collectAsStateWithLifecycle()
     val favorites by vm.favorites.collectAsStateWithLifecycle()
     val sleepRemaining by vm.sleepRemaining.collectAsStateWithLifecycle()
+    val sleepEndOfTrack by vm.sleepEndOfTrack.collectAsStateWithLifecycle()
     val artColors by vm.artColors.collectAsStateWithLifecycle()
     val rotateCover by vm.settings.rotateCover.collectAsStateWithLifecycle()
+    val extrasMap by vm.settings.extras.collectAsStateWithLifecycle()
+    val coverRev by vm.coverRev.collectAsStateWithLifecycle()
+    val visStyle = vm.settings.extraInt(ava.music.data.Prefs.VIS_STYLE, 0)
+    val speed = vm.settings.extraFloat(ava.music.data.Prefs.SPEED, 1f)
     val extras = LocalAvaExtras.current
     val context = LocalContext.current
     val song = vm.currentSong
     var showSleepDialog by remember { mutableStateOf(false) }
+    var showSpeedDialog by remember { mutableStateOf(false) }
+    var heartBurst by remember { mutableStateOf(false) }
+    LaunchedEffect(heartBurst) {
+        if (heartBurst) { kotlinx.coroutines.delay(750); heartBurst = false }
+    }
 
     val glowA by androidx.compose.animation.animateColorAsState(artColors.primary, tween(900), label = "glowA")
     val glowB by androidx.compose.animation.animateColorAsState(artColors.secondary, tween(900), label = "glowB")
@@ -118,9 +138,12 @@ fun NowPlayingScreen(
     Box(Modifier.fillMaxSize().background(bg)) {
         // Blurred artwork backdrop: tiny decode upscaled = natural soft blur (cheap on all APIs)
         if (song != null) {
+            val bgArt = remember(song.id, coverRev) {
+                (context.applicationContext as ava.music.App).coverStore.effectiveArtwork(song)
+            }
             AsyncImage(
                 model = ImageRequest.Builder(context)
-                    .data(song.artworkUri).size(Size(40, 40)).crossfade(true)
+                    .data(bgArt).size(Size(40, 40)).crossfade(true)
                     .placeholder(android.R.color.transparent).error(android.R.color.transparent).build(),
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
@@ -152,6 +175,12 @@ fun NowPlayingScreen(
                     textAlign = TextAlign.Center,
                     modifier = Modifier.weight(1f),
                 )
+                IconButton(onClick = { vm.settings.setExtra(ava.music.data.Prefs.VIS_STYLE, ((visStyle + 1) % 3).toString()) }) {
+                    Icon(Icons.Rounded.GraphicEq, "سبک ویژوالایزر", Modifier.size(22.dp), tint = glowA)
+                }
+                IconButton(onClick = onOpenQueue) {
+                    Icon(Icons.AutoMirrored.Rounded.QueueMusic, "صف پخش", Modifier.size(23.dp))
+                }
                 IconButton(onClick = { vm.settings.setRotateCover(!rotateCover) }) {
                     Icon(
                         Icons.Rounded.Album, "چرخش کاور", Modifier.size(23.dp),
@@ -166,8 +195,9 @@ fun NowPlayingScreen(
             Spacer(Modifier.height(6.dp))
 
             // --- Huge artwork: spring-in on track change, optional vinyl rotation ---
-            // weight(1f) + matchHeightConstraintsFirst keeps everything on-screen
-            // on any device height, with the cover always perfectly square.
+            // Gestures: swipe left/right = next/prev, swipe up = lyrics, swipe down = close,
+            // double-tap = favorite with a heart burst.
+            Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
             AnimatedContent(
                 targetState = song,
                 transitionSpec = {
@@ -175,7 +205,28 @@ fun NowPlayingScreen(
                         (fadeOut(tween(220)) + slideOutVertically(tween(220)) { -it / 14 })
                 },
                 label = "artwork",
-                modifier = Modifier.fillMaxWidth().weight(1f),
+                modifier = Modifier.fillMaxSize()
+                    .pointerInput(song?.id) {
+                        var dx = 0f; var dy = 0f
+                        detectDragGestures(
+                            onDragStart = { _ -> dx = 0f; dy = 0f },
+                            onDrag = { change, drag -> change.consume(); dx += drag.x; dy += drag.y },
+                            onDragEnd = {
+                                if (kotlin.math.abs(dx) > kotlin.math.abs(dy)) {
+                                    if (dx < -120) vm.next() else if (dx > 120) vm.previous()
+                                } else {
+                                    if (dy < -120) onLyrics() else if (dy > 120) onBack()
+                                }
+                            },
+                        )
+                    }
+                    .pointerInput(song?.id) {
+                        detectTapGestures(
+                            onDoubleTap = { _ ->
+                                song?.let { vm.library.toggleFavorite(it.id); heartBurst = true }
+                            },
+                        )
+                    },
                 contentAlignment = Alignment.Center,
             ) { targetSong ->
                 val scale = remember(targetSong?.id) { Animatable(0.93f) }
@@ -186,7 +237,8 @@ fun NowPlayingScreen(
                     RotatingArtwork(
                         targetSong, ui.isPlaying, glowA,
                         Modifier.fillMaxHeight().aspectRatio(1f, matchHeightConstraintsFirst = true)
-                            .graphicsLayer { scaleX = scale.value; scaleY = scale.value }
+                            .graphicsLayer { scaleX = scale.value; scaleY = scale.value },
+                        coverRev,
                     )
                 } else {
                     Column(
@@ -197,15 +249,19 @@ fun NowPlayingScreen(
                             song = targetSong,
                             corner = 30.dp,
                             maxPx = 1024,
+                            coverRev = coverRev,
                             modifier = Modifier.weight(1f).aspectRatio(1f, matchHeightConstraintsFirst = true)
                                 .shadow(30.dp, RoundedCornerShape(30.dp), ambientColor = glowA, spotColor = glowA),
                         )
                         // Soft reflection under the cover
                         if (targetSong != null) {
+                            val reflectArt = remember(targetSong.id, coverRev) {
+                                (context.applicationContext as ava.music.App).coverStore.effectiveArtwork(targetSong)
+                            }
                             Box(Modifier.fillMaxWidth(0.82f).height(46.dp).padding(top = 4.dp)) {
                                 AsyncImage(
                                     model = ImageRequest.Builder(context)
-                                        .data(targetSong.artworkUri).size(Size(128, 128)).crossfade(true)
+                                        .data(reflectArt).size(Size(128, 128)).crossfade(true)
                                         .placeholder(android.R.color.transparent).error(android.R.color.transparent).build(),
                                     contentDescription = null,
                                     contentScale = ContentScale.Crop,
@@ -222,6 +278,19 @@ fun NowPlayingScreen(
                         }
                     }
                 }
+            }
+            // Heart burst on double-tap favorite
+            androidx.compose.animation.AnimatedVisibility(
+                visible = heartBurst,
+                enter = androidx.compose.animation.scaleIn(tween(260)) + fadeIn(tween(200)),
+                exit = fadeOut(tween(420)),
+            ) {
+                Icon(
+                    Icons.Rounded.Favorite, null,
+                    Modifier.size(120.dp).graphicsLayer { alpha = 0.9f },
+                    tint = MaterialTheme.colorScheme.secondary,
+                )
+            }
             }
 
             Spacer(Modifier.height(10.dp))
@@ -277,6 +346,7 @@ fun NowPlayingScreen(
                 playing = ui.isPlaying,
                 modifier = Modifier.fillMaxWidth().height(42.dp),
                 colorA = glowA, colorB = glowB,
+                style = visStyle,
             )
             Spacer(Modifier.height(8.dp))
 
@@ -302,10 +372,20 @@ fun NowPlayingScreen(
                 horizontalArrangement = Arrangement.Center,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
+                IconButton(onClick = onLyrics) {
+                    Icon(Icons.Rounded.Lyrics, "متن آهنگ", Modifier.size(22.dp), tint = extras.textDim)
+                }
+                TextButton(onClick = { showSpeedDialog = true }) {
+                    Text(
+                        "${Format.persianDigits(String.format(java.util.Locale.US, "%.2g", speed))}× سرعت",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = if (speed != 1f) glowA else extras.textDim,
+                    )
+                }
                 IconButton(onClick = { showSleepDialog = true }) {
                     Icon(
                         Icons.Rounded.Bedtime, "تایمر خواب", Modifier.size(22.dp),
-                        tint = if (sleepRemaining != null) glowA else extras.textDim,
+                        tint = if (sleepRemaining != null || sleepEndOfTrack) glowA else extras.textDim,
                     )
                 }
                 if (sleepRemaining != null) {
@@ -314,6 +394,11 @@ fun NowPlayingScreen(
                         style = MaterialTheme.typography.labelMedium,
                         color = glowA,
                     )
+                } else if (sleepEndOfTrack) {
+                    Text("خواب: پایان آهنگ", style = MaterialTheme.typography.labelMedium, color = glowA)
+                }
+                IconButton(onClick = onOpenCar) {
+                    Icon(Icons.Rounded.DirectionsCar, "حالت خودرو", Modifier.size(22.dp), tint = extras.textDim)
                 }
             }
         }
@@ -328,6 +413,13 @@ fun NowPlayingScreen(
             Column {
                 Text("پخش پس از مدت انتخاب‌شده به‌آرامی متوقف می‌شود.", style = MaterialTheme.typography.bodyMedium)
                 Spacer(Modifier.height(10.dp))
+                TextButton(onClick = {
+                    vm.startSleepEndOfTrack()
+                    showSleepDialog = false
+                    vm.notify("پخش در پایان این آهنگ متوقف می‌شود")
+                }, modifier = Modifier.fillMaxWidth()) {
+                    Text("تا پایان همین آهنگ", color = MaterialTheme.colorScheme.primary, modifier = Modifier.fillMaxWidth())
+                }
                 listOf(15, 30, 45, 60, 90).forEach { m ->
                     TextButton(
                         onClick = {
@@ -340,11 +432,44 @@ fun NowPlayingScreen(
                         Text("${Format.count(m)} دقیقه", color = MaterialTheme.colorScheme.primary, modifier = Modifier.fillMaxWidth())
                     }
                 }
-                if (sleepRemaining != null) {
+                if (sleepRemaining != null || sleepEndOfTrack) {
                     TextButton(onClick = { vm.cancelSleepTimer(); showSleepDialog = false }, modifier = Modifier.fillMaxWidth()) {
                         Text("لغو تایمر", color = MaterialTheme.colorScheme.error, modifier = Modifier.fillMaxWidth())
                     }
                 }
+            }
+        }
+    }
+
+    if (showSpeedDialog) {
+        AvaDialog(
+            onDismiss = { showSpeedDialog = false },
+            title = "سرعت و کوک صدا",
+            confirmText = "بازنشانی",
+            onConfirm = { vm.setSpeed(1f); vm.setPitch(1f) },
+            dismissText = "بستن",
+        ) {
+            Column {
+                val pitch = vm.settings.extraFloat(ava.music.data.Prefs.PITCH, 1f)
+                Text(
+                    "سرعت: ${Format.persianDigits(String.format(java.util.Locale.US, "%.2f", speed))}× (بدون تغییر کوک)",
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+                androidx.compose.material3.Slider(
+                    value = speed,
+                    onValueChange = { vm.setSpeed(it) },
+                    valueRange = 0.5f..2f,
+                )
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    "کوک (Pitch): ${Format.persianDigits(String.format(java.util.Locale.US, "%.2f", pitch))}×",
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+                androidx.compose.material3.Slider(
+                    value = pitch,
+                    onValueChange = { vm.setPitch(it) },
+                    valueRange = 0.5f..2f,
+                )
             }
         }
     }
@@ -378,7 +503,7 @@ private fun MovingGlows(a: Color, b: Color, playing: Boolean, modifier: Modifier
 }
 
 @Composable
-private fun RotatingArtwork(song: Song?, playing: Boolean, glow: Color, modifier: Modifier = Modifier) {
+private fun RotatingArtwork(song: Song?, playing: Boolean, glow: Color, modifier: Modifier = Modifier, coverRev: Int = 0) {
     val angle = remember { Animatable(0f) }
     LaunchedEffect(playing, song?.id) {
         if (playing) {
@@ -396,7 +521,7 @@ private fun RotatingArtwork(song: Song?, playing: Boolean, glow: Color, modifier
             .clip(CircleShape),
         contentAlignment = Alignment.Center,
     ) {
-        SongArtwork(song, Modifier.fillMaxSize(), corner = 200.dp, maxPx = 1024)
+        SongArtwork(song, Modifier.fillMaxSize(), corner = 200.dp, maxPx = 1024, coverRev = coverRev)
         // vinyl center hole
         Box(
             Modifier.size(34.dp).clip(CircleShape)

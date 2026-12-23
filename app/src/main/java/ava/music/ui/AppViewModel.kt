@@ -13,18 +13,25 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
+import androidx.media3.common.PlaybackParameters
 import androidx.media3.common.Player
 import androidx.palette.graphics.Palette
 import ava.music.App
 import ava.music.data.ExternalPlayback
+import ava.music.data.Lyrics
 import ava.music.data.Playlist
+import ava.music.data.Prefs
 import ava.music.data.ScanUpdate
+import ava.music.data.SmartShuffle
 import ava.music.data.Song
 import ava.music.data.SongSort
 import ava.music.data.SortOrder
+import ava.music.data.TagStore
 import ava.music.playback.SleepTimer
 import ava.music.ui.theme.Pink
 import ava.music.ui.theme.Violet
+import ava.music.util.ShakeDetector
+import ava.music.widget.WidgetUpdater
 import coil.imageLoader
 import coil.request.ImageRequest
 import coil.request.SuccessResult
@@ -68,10 +75,21 @@ data class PlayerUi(
 /** Dynamic accent colors extracted from the current artwork. */
 data class ArtColors(val primary: Color = Violet, val secondary: Color = Pink)
 
+/** One entry of the live play queue. */
+data class QueueEntry(val index: Int, val mediaId: String, val title: String, val artist: String, val durationMs: Long)
+
+data class ArtistGroup(val name: String, val count: Int)
+data class AlbumGroup(val albumId: Long, val name: String, val artist: String, val count: Int)
+data class FolderGroup(val path: String, val count: Int)
+
 class AppViewModel(application: Application) : AndroidViewModel(application) {
     private val app = application as App
     val settings = app.settingsStore
     val library = app.libraryStore
+    val covers = app.coverStore
+    val lyricsStore = app.lyricsStore
+    val stats = app.statsStore
+    val tags = app.tagStore
     val favorites = library.favorites
     val playlists = library.playlists
     val recentSearches = library.recentSearches
@@ -90,6 +108,14 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     val artColors: StateFlow<ArtColors> = _artColors
 
     val sleepRemaining = SleepTimer.remainingSec
+    val sleepEndOfTrack = SleepTimer.endOfTrackActive
+
+    /** Bumped whenever a custom cover changes, so artwork reloads everywhere. */
+    private val _coverRev = MutableStateFlow(0)
+    val coverRev: StateFlow<Int> = _coverRev
+
+    private val _queue = MutableStateFlow<List<QueueEntry>>(emptyList())
+    val queue: StateFlow<List<QueueEntry>> = _queue
 
     private val _searchQuery = MutableStateFlow("")
     val searchQuery: StateFlow<String> = _searchQuery
@@ -116,6 +142,29 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                 .map { it.key }
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
+    val artists: StateFlow<List<ArtistGroup>> =
+        _songs.map { songs ->
+            songs.groupingBy { it.artist }.eachCount().entries
+                .sortedBy { it.key }
+                .map { ArtistGroup(it.key, it.value) }
+        }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    val albums: StateFlow<List<AlbumGroup>> =
+        _songs.map { songs ->
+            songs.groupBy { it.albumId }.values
+                .map { AlbumGroup(it[0].albumId, it[0].album, it[0].artist, it.size) }
+                .sortedBy { it.name }
+        }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    val folders: StateFlow<List<FolderGroup>> =
+        _songs.map { songs ->
+            songs.filter { it.path.isNotEmpty() }
+                .groupingBy { it.path.substringBeforeLast('/', "/") }
+                .eachCount().entries
+                .sortedBy { it.key }
+                .map { FolderGroup(it.key, it.value) }
+        }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
     private val _message = MutableStateFlow<String?>(null)
     val message: StateFlow<String?> = _message
     fun notify(msg: String) { _message.value = msg }
@@ -129,6 +178,12 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     private var scanJob: Job? = null
     private var listener: Player.Listener? = null
     private var listenedController: Player? = null
+    private var shakeDetector: ShakeDetector? = null
+
+    // Stats bookkeeping
+    private var lastTrackId: Long? = null
+    private var lastTrackListenedMs = 0L
+    private var halfSecondTicks = 0
 
     val currentSong: Song?
         get() {
@@ -144,6 +199,25 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             }
         }
         viewModelScope.launch {
+            tags.overrides.collect {
+                if (_songs.value.isNotEmpty()) _songs.value = tags.apply(_songs.value)
+            }
+        }
+        viewModelScope.launch {
+            settings.extras.collect {
+                val shakeOn = settings.extraBool(Prefs.SHAKE, false)
+                if (shakeOn) {
+                    if (shakeDetector == null) {
+                        shakeDetector = ShakeDetector(app) {
+                            shuffleAll()
+                            notify("پخش تصادفی با تکان گوشی!")
+                        }
+                    }
+                    shakeDetector?.start()
+                } else shakeDetector?.stop()
+            }
+        }
+        viewModelScope.launch {
             controller.collect { c ->
                 listener?.let { listenedController?.removeListener(it) }
                 listenedController = null
@@ -151,12 +225,14 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                     val l = object : Player.Listener {
                         override fun onEvents(player: Player, events: Player.Events) {
                             snapshot()
+                            snapshotQueue()
                         }
                     }
                     c.addListener(l)
                     listener = l
                     listenedController = c
                     snapshot()
+                    snapshotQueue()
                 }
             }
         }
@@ -169,16 +245,25 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                         positionMs = c.currentPosition.coerceAtLeast(0),
                         durationMs = c.duration.coerceAtLeast(0),
                     )
+                    lastTrackListenedMs += 500
+                    halfSecondTicks++
+                    if (halfSecondTicks >= 2) {
+                        halfSecondTicks = 0
+                        stats.addListenSeconds(1)
+                    }
                 }
                 delay(500)
             }
         }
-        // On track change: remember history + extract artwork colors app-wide.
+        // On track change: history, play counts, artwork colors app-wide.
         viewModelScope.launch {
             _playerUi.map { it.mediaId }.distinctUntilChanged().collect { mediaId ->
                 val id = mediaId?.toLongOrNull()
+                val prev = lastTrackId
+                if (prev != null && lastTrackListenedMs > 15_000) stats.recordPlay(prev)
+                lastTrackId = id
+                lastTrackListenedMs = 0
                 if (id == null) {
-                    // External file (opened from another app): default identity colors.
                     if (mediaId != null) _artColors.value = ArtColors()
                     return@collect
                 }
@@ -196,7 +281,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         }
         runCatching {
             val request = ImageRequest.Builder(app)
-                .data(song.artworkUri).size(Size(64, 64)).allowHardware(false).build()
+                .data(covers.effectiveArtwork(song)).size(Size(64, 64)).allowHardware(false).build()
             val result = app.imageLoader.execute(request)
             val bitmap = (result as? SuccessResult)?.drawable?.let { (it as? BitmapDrawable)?.bitmap }
             if (bitmap != null) {
@@ -229,9 +314,9 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         scanJob = viewModelScope.launch {
             app.repository.scan(settings.sort.value).collect { update ->
                 when (update) {
-                    is ScanUpdate.Batch -> _songs.value = update.songs
+                    is ScanUpdate.Batch -> _songs.value = tags.apply(update.songs)
                     is ScanUpdate.Done -> {
-                        _songs.value = update.songs
+                        _songs.value = tags.apply(update.songs)
                         _libraryState.value =
                             if (update.songs.isEmpty()) LibraryState.Empty else LibraryState.Ready
                     }
@@ -258,6 +343,27 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         )
     }
 
+    private fun snapshotQueue() {
+        val c = controller.value ?: return
+        val entries = ArrayList<QueueEntry>(c.mediaItemCount.coerceAtMost(500))
+        val timeline = c.currentTimeline
+        val window = androidx.media3.common.Timeline.Window()
+        for (i in 0 until c.mediaItemCount.coerceAtMost(500)) {
+            val item = c.getMediaItemAt(i)
+            val dur = if (!timeline.isEmpty) timeline.getWindow(i, window).durationMs else 0
+            entries.add(
+                QueueEntry(
+                    index = i,
+                    mediaId = item.mediaId,
+                    title = item.mediaMetadata.title?.toString() ?: "آهنگ",
+                    artist = item.mediaMetadata.artist?.toString() ?: "",
+                    durationMs = if (dur > 0) dur else 0,
+                )
+            )
+        }
+        _queue.value = entries
+    }
+
     private fun Song.toMediaItem(): MediaItem =
         MediaItem.Builder()
             .setMediaId(id.toString())
@@ -267,7 +373,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                     .setTitle(title)
                     .setArtist(artist)
                     .setAlbumTitle(album)
-                    .setArtworkUri(artworkUri)
+                    .setArtworkUri(covers.effectiveArtwork(this))
                     .build()
             )
             .build()
@@ -275,15 +381,23 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     fun playSongs(list: List<Song>, index: Int, shuffle: Boolean = false) {
         val c = controller.value ?: return
         if (list.isEmpty()) return
-        c.shuffleModeEnabled = shuffle
-        c.setMediaItems(list.map { it.toMediaItem() }, index.coerceIn(0, list.lastIndex), 0L)
+        if (shuffle && settings.extraBool(Prefs.SMART_SHUFFLE, true)) {
+            // Smart shuffle: pre-ordered random queue (no same artist back-to-back,
+            // recently played pushed later); ExoPlayer shuffle stays off.
+            val ordered = SmartShuffle.order(list, library.recentPlayed.value)
+            c.shuffleModeEnabled = false
+            c.setMediaItems(ordered.map { it.toMediaItem() }, 0, 0L)
+        } else {
+            c.shuffleModeEnabled = shuffle
+            c.setMediaItems(list.map { it.toMediaItem() }, index.coerceIn(0, list.lastIndex), 0L)
+        }
         c.prepare()
         c.play()
     }
 
     fun shuffleAll() {
         val list = _songs.value
-        if (list.isNotEmpty()) playSongs(list, list.indices.random(), shuffle = true)
+        if (list.isNotEmpty()) playSongs(list, 0, shuffle = true)
     }
 
     fun playSong(song: Song) {
@@ -379,6 +493,97 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    // ---- Speed & pitch (Sonic keeps pitch natural when only speed changes) ----
+
+    fun setSpeed(v: Float) {
+        settings.setExtra(Prefs.SPEED, v.coerceIn(0.5f, 2f).toString())
+        applyPlaybackParams()
+    }
+
+    fun setPitch(v: Float) {
+        settings.setExtra(Prefs.PITCH, v.coerceIn(0.5f, 2f).toString())
+        applyPlaybackParams()
+    }
+
+    private fun applyPlaybackParams() {
+        val speed = settings.extraFloat(Prefs.SPEED, 1f)
+        val pitch = settings.extraFloat(Prefs.PITCH, 1f)
+        runCatching { controller.value?.playbackParameters = PlaybackParameters(speed, pitch) }
+    }
+
+    // ---- Queue ----
+
+    fun playQueueIndex(index: Int) {
+        controller.value?.let { it.seekTo(index, 0); it.prepare(); it.play() }
+    }
+
+    fun moveQueueItem(from: Int, to: Int) {
+        val c = controller.value ?: return
+        if (from == to || from < 0 || to < 0 || from >= c.mediaItemCount || to >= c.mediaItemCount) return
+        runCatching { c.moveMediaItem(from, to) }
+    }
+
+    fun removeFromQueue(index: Int) {
+        val c = controller.value ?: return
+        if (index < 0 || index >= c.mediaItemCount) return
+        runCatching { c.removeMediaItem(index) }
+    }
+
+    fun playNext(song: Song) {
+        val c = controller.value ?: return
+        if (c.mediaItemCount == 0) { playSongs(listOf(song), 0); return }
+        runCatching { c.addMediaItem(c.currentMediaItemIndex + 1, song.toMediaItem()) }
+        notify("پخش بعدی: ${song.title}")
+    }
+
+    fun addToQueue(song: Song) {
+        val c = controller.value ?: return
+        if (c.mediaItemCount == 0) { playSongs(listOf(song), 0); return }
+        runCatching { c.addMediaItem(song.toMediaItem()) }
+        notify("به صف پخش اضافه شد")
+    }
+
+    // ---- Custom covers ----
+
+    fun onSongCoverChanged(songId: Long) {
+        _coverRev.value++
+        val current = currentSong
+        if (current?.id == songId) {
+            controller.value?.let { c ->
+                runCatching { c.replaceMediaItem(c.currentMediaItemIndex, current.toMediaItem()) }
+            }
+            viewModelScope.launch { extractColors(songId) }
+        }
+        WidgetUpdater.request(app, force = true)
+    }
+
+    fun onPlaylistCoverChanged() { _coverRev.value++ }
+
+    // ---- Tags (in-app only) ----
+
+    fun saveTags(songId: Long, title: String, artist: String, album: String) {
+        tags.set(songId, TagStore.Tags(title.trim(), artist.trim(), album.trim()))
+        _songs.value = tags.apply(_songs.value)
+        val current = currentSong
+        if (current?.id == songId) {
+            controller.value?.let { c ->
+                runCatching { c.replaceMediaItem(c.currentMediaItemIndex, current.toMediaItem()) }
+            }
+        }
+        notify("اطلاعات آهنگ ذخیره شد")
+    }
+
+    // ---- Lyrics ----
+
+    suspend fun loadLyrics(song: Song): Lyrics = withContext(Dispatchers.IO) { lyricsStore.load(song) }
+
+    fun saveUserLyrics(songId: Long, raw: String) {
+        lyricsStore.saveUser(songId, raw)
+        notify("متن آهنگ ذخیره شد")
+    }
+
+    // ---- Search / playlists helpers ----
+
     fun setSearchQuery(q: String) {
         _searchQuery.value = q
     }
@@ -397,10 +602,19 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         return _songs.value.filter { it.id in fav }
     }
 
+    fun songsOfArtist(name: String): List<Song> = _songs.value.filter { it.artist == name }
+    fun songsOfAlbum(albumId: Long): List<Song> = _songs.value.filter { it.albumId == albumId }
+    fun songsOfFolder(path: String): List<Song> =
+        _songs.value.filter { it.path.isNotEmpty() && it.path.substringBeforeLast('/', "/") == path }
+
+    // ---- Sleep timer ----
+
     fun startSleepTimer(minutes: Int) = SleepTimer.start(minutes) { controller.value }
+    fun startSleepEndOfTrack() = SleepTimer.startEndOfTrack()
     fun cancelSleepTimer() = SleepTimer.cancel()
 
     override fun onCleared() {
+        shakeDetector?.stop()
         listener?.let { listenedController?.removeListener(it) }
         super.onCleared()
     }

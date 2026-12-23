@@ -30,7 +30,7 @@ object CrashReporter {
     private fun save(context: Context, kind: String, thread: String, t: Throwable?, extra: String? = null) {
         val time = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US).format(Date())
         val report = buildString {
-            appendLine("Pezhvak 4.0.0 — Error Report ($kind)")
+            appendLine("Pezhvak 6.0.0 — Error Report ($kind)")
             appendLine("Time: $time")
             appendLine("Device: ${Build.MANUFACTURER} ${Build.MODEL} / Android ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})")
             appendLine("Thread: $thread")

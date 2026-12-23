@@ -1,5 +1,6 @@
 package ava.music.ui.screens
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -11,20 +12,29 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Favorite
+import androidx.compose.material.icons.rounded.Image
 import androidx.compose.material.icons.rounded.MusicOff
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Shuffle
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -46,13 +56,18 @@ fun PlaylistDetailScreen(
     bottomPadding: Dp,
     onBack: () -> Unit,
     onMore: (Song, removeFromThis: (() -> Unit)?) -> Unit,
+    onPickCover: () -> Unit = {},
+    onRemoveCover: () -> Unit = {},
 ) {
     val songs by vm.songs.collectAsStateWithLifecycle()
     val playlists by vm.playlists.collectAsStateWithLifecycle()
     val favorites by vm.favorites.collectAsStateWithLifecycle()
     val playerUi by vm.playerUi.collectAsStateWithLifecycle()
     val artColors by vm.artColors.collectAsStateWithLifecycle()
+    val coverRev by vm.coverRev.collectAsStateWithLifecycle()
     val extras = LocalAvaExtras.current
+    val context = LocalContext.current
+    val coverStore = (context.applicationContext as ava.music.App).coverStore
 
     val isFav = playlistKey == "fav"
     val playlist = if (isFav) null else playlists.find { it.id.toString() == playlistKey }
@@ -80,6 +95,43 @@ fun PlaylistDetailScreen(
                 Text(
                     "${Format.count(list.size)} آهنگ",
                     style = MaterialTheme.typography.bodySmall, color = extras.textDim,
+                )
+            }
+            if (!isFav && playlist != null) {
+                var coverMenu by remember { mutableStateOf(false) }
+                Box {
+                    IconButton(onClick = { coverMenu = true }) {
+                        Icon(Icons.Rounded.Image, "عکس کاور فهرست", tint = extras.textDim)
+                    }
+                    DropdownMenu(
+                        expanded = coverMenu,
+                        onDismissRequest = { coverMenu = false },
+                        containerColor = extras.bg2,
+                    ) {
+                        DropdownMenuItem(
+                            text = { Text(if (coverStore.hasPlaylistCover(playlist.id)) "تغییر عکس کاور" else "انتخاب عکس کاور", color = MaterialTheme.colorScheme.onSurface) },
+                            onClick = { coverMenu = false; onPickCover() },
+                        )
+                        if (coverStore.hasPlaylistCover(playlist.id)) {
+                            DropdownMenuItem(
+                                text = { Text("حذف عکس کاور", color = MaterialTheme.colorScheme.onSurface) },
+                                onClick = { coverMenu = false; onRemoveCover() },
+                            )
+                        }
+                    }
+                }
+            }
+        }
+        // Custom playlist cover banner (or collage of the first songs)
+        if (!isFav && playlist != null) {
+            val customCover = remember(playlist.id, coverRev) { coverStore.playlistCoverUri(playlist.id) }
+            if (customCover != null) {
+                coil.compose.AsyncImage(
+                    model = customCover,
+                    contentDescription = null,
+                    contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 6.dp)
+                        .height(150.dp).clip(RoundedCornerShape(22.dp)),
                 )
             }
         }
@@ -115,6 +167,7 @@ fun PlaylistDetailScreen(
                                 else playlist?.let { vm.library.removeFromPlaylist(it.id, song.id) }
                             }
                         },
+                        coverRev = coverRev,
                         modifier = Modifier.animateItem(),
                     )
                 }

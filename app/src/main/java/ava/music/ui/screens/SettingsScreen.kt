@@ -20,15 +20,24 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Sort
 import androidx.compose.material.icons.rounded.Album
+import androidx.compose.material.icons.rounded.Backup
+import androidx.compose.material.icons.rounded.Bluetooth
 import androidx.compose.material.icons.rounded.BugReport
 import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.DarkMode
+import androidx.compose.material.icons.rounded.DirectionsCar
+import androidx.compose.material.icons.rounded.Download
+import androidx.compose.material.icons.rounded.Equalizer
+import androidx.compose.material.icons.rounded.GraphicEq
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.PlayCircle
 import androidx.compose.material.icons.rounded.RadioButtonChecked
 import androidx.compose.material.icons.rounded.RadioButtonUnchecked
+import androidx.compose.material.icons.rounded.Upload
+import androidx.compose.material.icons.rounded.Vibration
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
@@ -57,12 +66,22 @@ import ava.music.ui.components.PezhvakLogo
 import ava.music.ui.components.openDefaultPlayerSettings
 import ava.music.ui.theme.LocalAvaExtras
 import ava.music.util.CrashReporter
+import ava.music.util.Format
 
 @Composable
-fun SettingsScreen(vm: AppViewModel, bottomPadding: Dp) {
+fun SettingsScreen(
+    vm: AppViewModel,
+    bottomPadding: Dp,
+    onOpenEqualizer: () -> Unit = {},
+    onOpenCar: () -> Unit = {},
+    onBackup: () -> Unit = {},
+    onRestore: () -> Unit = {},
+    onRequestBtPermission: () -> Unit = {},
+) {
     val theme by vm.settings.theme.collectAsStateWithLifecycle()
     val sort by vm.settings.sort.collectAsStateWithLifecycle()
     val rotateCover by vm.settings.rotateCover.collectAsStateWithLifecycle()
+    val extrasMap by vm.settings.extras.collectAsStateWithLifecycle()
     val extras = LocalAvaExtras.current
     val context = LocalContext.current
     var report by remember { mutableStateOf<String?>(null) }
@@ -115,6 +134,67 @@ fun SettingsScreen(vm: AppViewModel, bottomPadding: Dp) {
             }
         }
         Spacer(Modifier.height(12.dp))
+        SettingsCard(Icons.Rounded.GraphicEq, "پخش هوشمند (DJ)") {
+            Column(Modifier.padding(horizontal = 16.dp)) {
+                val crossfade = vm.settings.extraInt(ava.music.data.Prefs.CROSSFADE, 0)
+                Text(
+                    if (crossfade == 0) "کراس‌فید: خاموش (پخش بدون وقفه)"
+                    else "کراس‌فید: ${Format.count(crossfade)} ثانیه محو بین آهنگ‌ها",
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+                Slider(
+                    value = crossfade.toFloat(),
+                    onValueChange = { vm.settings.setExtra(ava.music.data.Prefs.CROSSFADE, it.toInt().toString()) },
+                    valueRange = 0f..12f,
+                    steps = 11,
+                    colors = androidx.compose.material3.SliderDefaults.colors(thumbColor = MaterialTheme.colorScheme.primary),
+                )
+                Spacer(Modifier.height(4.dp))
+                DjSwitchRow(
+                    "پخش تصادفی هوشمند",
+                    "بدون تکرار پشت‌سرهم یک خواننده؛ آهنگ‌های اخیراً پخش‌شده عقب‌تر می‌روند",
+                    vm.settings.extraBool(ava.music.data.Prefs.SMART_SHUFFLE, true),
+                ) { vm.settings.setExtra(ava.music.data.Prefs.SMART_SHUFFLE, if (it) "1" else "0") }
+            }
+        }
+        Spacer(Modifier.height(12.dp))
+        SettingsCard(Icons.Rounded.Equalizer, "اکولایزر و افکت‌ها") {
+            ActionRow(Icons.Rounded.Equalizer, "باز کردن اکولایزر", onOpenEqualizer)
+        }
+        Spacer(Modifier.height(12.dp))
+        SettingsCard(Icons.Rounded.DirectionsCar, "حالت خودرو") {
+            ActionRow(Icons.Rounded.DirectionsCar, "دکمه‌های بزرگ برای رانندگی", onOpenCar)
+        }
+        Spacer(Modifier.height(12.dp))
+        SettingsCard(Icons.Rounded.Vibration, "تکان برای پخش تصادفی") {
+            DjSwitchRow(
+                "تکان گوشی = پخش تصادفی",
+                "خاموش به‌صورت پیش‌فرض؛ فقط وقتی روشن است حسگر فعال می‌شود",
+                vm.settings.extraBool(ava.music.data.Prefs.SHAKE, false),
+            ) { vm.settings.setExtra(ava.music.data.Prefs.SHAKE, if (it) "1" else "0") }
+        }
+        Spacer(Modifier.height(12.dp))
+        SettingsCard(Icons.Rounded.Bluetooth, "بلوتوث") {
+            DjSwitchRow(
+                "پخش خودکار با اتصال بلوتوث",
+                "وقتی دستگاه صوتی بلوتوث وصل می‌شود، پخش ادامه پیدا می‌کند",
+                vm.settings.extraBool(ava.music.data.Prefs.BT_AUTO, false),
+            ) { on ->
+                if (on) onRequestBtPermission()
+                vm.settings.setExtra(ava.music.data.Prefs.BT_AUTO, if (on) "1" else "0")
+            }
+        }
+        Spacer(Modifier.height(12.dp))
+        SettingsCard(Icons.Rounded.Backup, "پشتیبان‌گیری و بازیابی") {
+            Text(
+                "همه‌چیز در یک فایل: فهرست‌ها، علاقه‌مندی‌ها، کاورهای دلخواه، متن آهنگ‌ها، تنظیمات و آمار. بدون اینترنت، روی دستگاه خودتان.",
+                style = MaterialTheme.typography.bodySmall, color = extras.textDim,
+                modifier = Modifier.padding(horizontal = 16.dp),
+            )
+            ActionRow(Icons.Rounded.Upload, "گرفتن پشتیبان", onBackup)
+            ActionRow(Icons.Rounded.Download, "بازیابی از فایل", onRestore)
+        }
+        Spacer(Modifier.height(12.dp))
         SettingsCard(Icons.Rounded.PlayCircle, "پخش‌کننده پیش‌فرض موسیقی") {
             Text(
                 "اگر پژواک پخش‌کننده پیش‌فرض گوشی باشد، آهنگ‌هایی که از مدیریت فایل یا برنامه‌های دیگر باز می‌کنید، مستقیم در پژواک پخش می‌شوند.",
@@ -162,10 +242,10 @@ fun SettingsScreen(vm: AppViewModel, bottomPadding: Dp) {
                 PezhvakLogo(size = 52.dp)
                 Spacer(Modifier.width(14.dp))
                 Column(Modifier.weight(1f)) {
-                    Text("پژواک — نسخه ۴٫۰٫۰", style = MaterialTheme.typography.bodyMedium)
+                    Text("پژواک — نسخه ۶٫۰٫۰", style = MaterialTheme.typography.bodyMedium)
                     Spacer(Modifier.height(4.dp))
                     Text(
-                        "پخش‌کننده موسیقی محلی با پشتیبانی از MP3، FLAC، WAV، OGG و M4A. پخش در پس‌زمینه، کنترل از صفحه قفل و اعلان، و پخش فایل‌ها از برنامه‌های دیگر.",
+                        "پخش‌کننده موسیقی محلی با کاور دلخواه، متن karaoke، DJ هوشمند، اکولایزر، ویجت و آمار شنیدن. همه‌چیز روی دستگاه شما؛ بدون اینترنت، بدون ردیابی.",
                         style = MaterialTheme.typography.bodySmall, color = extras.textDim,
                     )
                 }
@@ -224,6 +304,44 @@ private fun SettingsCard(icon: ImageVector, title: String, content: @Composable 
             Spacer(Modifier.height(10.dp))
             content()
         }
+    }
+}
+
+@Composable
+private fun DjSwitchRow(label: String, hint: String, checked: Boolean, onChange: (Boolean) -> Unit) {
+    val extras = LocalAvaExtras.current
+    Row(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp))
+            .clickable { onChange(!checked) }
+            .padding(horizontal = 0.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(label, style = MaterialTheme.typography.bodyLarge)
+            Text(hint, style = MaterialTheme.typography.bodySmall, color = extras.textDim)
+        }
+        Switch(
+            checked = checked,
+            onCheckedChange = onChange,
+            colors = SwitchDefaults.colors(
+                checkedTrackColor = MaterialTheme.colorScheme.primary,
+                checkedThumbColor = MaterialTheme.colorScheme.onPrimary,
+            ),
+        )
+    }
+}
+
+@Composable
+private fun ActionRow(icon: ImageVector, label: String, onClick: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp))
+            .clickable { onClick() }
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(icon, null, Modifier.size(20.dp), tint = MaterialTheme.colorScheme.primary)
+        Spacer(Modifier.width(10.dp))
+        Text(label, style = MaterialTheme.typography.bodyLarge)
     }
 }
 

@@ -13,6 +13,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateDpAsState
@@ -50,6 +51,7 @@ import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
@@ -61,11 +63,13 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.onSizeChanged
@@ -86,6 +90,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import ava.music.data.Song
+import ava.music.data.TagStore
 import ava.music.ui.AppViewModel
 import ava.music.ui.LibraryState
 import ava.music.ui.components.AmbientGlow
@@ -93,23 +98,43 @@ import ava.music.ui.components.AvaDialog
 import ava.music.ui.components.DefaultPlayerPromptDialog
 import ava.music.ui.components.DefaultPlayerStepsDialog
 import ava.music.ui.components.GlassCard
+import ava.music.ui.components.LyricsSheet
 import ava.music.ui.components.MiniPlayer
 import ava.music.ui.components.SongOptionsSheet
 import ava.music.ui.components.openDefaultPlayerSettings
+import ava.music.ui.screens.AlbumDetailScreen
+import ava.music.ui.screens.AlbumsScreen
+import ava.music.ui.screens.ArtistDetailScreen
+import ava.music.ui.screens.ArtistsScreen
+import ava.music.ui.screens.CarScreen
+import ava.music.ui.screens.CropScreen
+import ava.music.ui.screens.DuplicatesScreen
+import ava.music.ui.screens.EqualizerScreen
+import ava.music.ui.screens.FolderDetailScreen
+import ava.music.ui.screens.FoldersScreen
 import ava.music.ui.screens.LibraryScreen
 import ava.music.ui.screens.NowPlayingScreen
 import ava.music.ui.screens.PermissionScreen
 import ava.music.ui.screens.PlaylistDetailScreen
 import ava.music.ui.screens.PlaylistNameSheet
 import ava.music.ui.screens.PlaylistsScreen
+import ava.music.ui.screens.QueueScreen
+import ava.music.ui.screens.RingtoneScreen
 import ava.music.ui.screens.SearchScreen
 import ava.music.ui.screens.SettingsScreen
+import ava.music.ui.screens.SmartDetailScreen
+import ava.music.ui.screens.SmartScreen
+import ava.music.ui.screens.StatsScreen
 import ava.music.ui.theme.AvaTheme
 import ava.music.ui.theme.LocalAvaExtras
+import ava.music.util.BackupManager
 import ava.music.util.CrashReporter
 import ava.music.util.IncomingIntent
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.consumeAsFlow
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 class MainActivity : ComponentActivity() {
 
@@ -254,7 +279,7 @@ private fun AppRoot(vm: AppViewModel) {
     val navController = rememberNavController()
     val backStack by navController.currentBackStackEntryAsState()
     val currentRoute = backStack?.destination?.route
-    val isPlayer = currentRoute == "player"
+    val isPlayer = currentRoute == "player" || currentRoute == "car"
     val showMini = playerUi.hasItems && !isPlayer
 
     // Overlap-proof bottom padding: measured from the REAL floating stack
@@ -306,6 +331,49 @@ private fun AppRoot(vm: AppViewModel) {
     var optionsSong by remember { mutableStateOf<Song?>(null) }
     var optionsRemove by remember { mutableStateOf<(() -> Unit)?>(null) }
     var createForSong by remember { mutableStateOf<Song?>(null) }
+    var lyricsSong by remember { mutableStateOf<Song?>(null) }
+    var tagSong by remember { mutableStateOf<Song?>(null) }
+    val coverRev by vm.coverRev.collectAsStateWithLifecycle()
+    val scope = rememberCoroutineScope()
+
+    // ---- Custom cover flow: pick photo → square crop → save in app storage ----
+    var coverTarget by remember { mutableStateOf<CoverTarget?>(null) } // pending pick
+    var cropRequest by remember { mutableStateOf<CropRequest?>(null) } // picked, cropping
+    val pickCoverLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.PickVisualMedia()
+    ) { uri ->
+        val target = coverTarget
+        coverTarget = null
+        if (uri != null && target != null) cropRequest = CropRequest(target, uri)
+    }
+    fun pickCover(isPlaylist: Boolean, id: Long) {
+        coverTarget = CoverTarget(isPlaylist, id)
+        runCatching {
+            pickCoverLauncher.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+        }
+    }
+
+    // ---- Backup / restore (single file, user-chosen location) ----
+    val backupLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument("application/octet-stream")
+    ) { uri ->
+        if (uri != null) scope.launch {
+            val ok = withContext(Dispatchers.IO) { BackupManager.write(context, uri) }
+            vm.notify(if (ok) "پشتیبان گرفته شد" else "گرفتن پشتیبان ممکن نشد")
+        }
+    }
+    val restoreLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.OpenDocument()
+    ) { uri ->
+        if (uri != null) scope.launch {
+            val ok = withContext(Dispatchers.IO) { BackupManager.read(context, uri) }
+            vm.notify(if (ok) "بازیابی شد؛ کتابخانه دوباره خوانده می‌شود" else "فایل پشتیبان معتبر نیست")
+            if (ok) { vm.rescan(); vm.onPlaylistCoverChanged() }
+        }
+    }
+
+    // ---- Bluetooth permission (only when enabling auto-start on Android 12+) ----
+    val btPermLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
 
     val snackbarHost = remember { SnackbarHostState() }
     LaunchedEffect(message) {
@@ -336,30 +404,65 @@ private fun AppRoot(vm: AppViewModel) {
                         vm, listBottomPadding,
                         onMore = { song -> optionsRemove = null; optionsSong = song },
                         onOpenFavorites = { navController.navigate("detail/fav") },
+                        onBrowse = { route -> navController.navigate(route) },
                     )
                 }
             }
             composable("search") {
                 Box(Modifier.fillMaxSize().statusBarsPadding()) {
-                    SearchScreen(vm, listBottomPadding) { song -> optionsRemove = null; optionsSong = song }
+                    SearchScreen(vm, listBottomPadding, onMore = { song -> optionsRemove = null; optionsSong = song },
+                        onOpenArtist = { name ->
+                            val idx = vm.artists.value.indexOfFirst { it.name == name }
+                            if (idx >= 0) navController.navigate("artist/$idx")
+                        })
                 }
             }
             composable("playlists") {
                 Box(Modifier.fillMaxSize().statusBarsPadding()) {
-                    PlaylistsScreen(vm, listBottomPadding) { key -> navController.navigate("detail/$key") }
+                    PlaylistsScreen(vm, listBottomPadding,
+                        onOpen = { key -> navController.navigate("detail/$key") },
+                        onPickCover = { playlist -> pickCover(true, playlist.id) },
+                        onRemoveCover = { playlist ->
+                            vm.covers.removePlaylistCover(playlist.id)
+                            vm.onPlaylistCoverChanged()
+                            vm.notify("عکس کاور حذف شد")
+                        },
+                    )
                 }
             }
             composable("settings") {
-                Box(Modifier.fillMaxSize().statusBarsPadding()) { SettingsScreen(vm, listBottomPadding) }
+                Box(Modifier.fillMaxSize().statusBarsPadding()) {
+                    SettingsScreen(vm, listBottomPadding,
+                        onOpenEqualizer = { navController.navigate("eq") },
+                        onOpenCar = { navController.navigate("car") },
+                        onBackup = { runCatching { backupLauncher.launch("pezhvak-backup.pezhvak") } },
+                        onRestore = { runCatching { restoreLauncher.launch(arrayOf("*/*")) } },
+                        onRequestBtPermission = {
+                            if (Build.VERSION.SDK_INT >= 31) {
+                                runCatching { btPermLauncher.launch(Manifest.permission.BLUETOOTH_CONNECT) }
+                            }
+                        },
+                    )
+                }
             }
             composable("detail/{key}") { entry ->
                 Box(Modifier.fillMaxSize().statusBarsPadding()) {
+                    val key = entry.arguments?.getString("key") ?: "fav"
+                    val playlistId = key.toLongOrNull()
                     PlaylistDetailScreen(
                         vm = vm,
-                        playlistKey = entry.arguments?.getString("key") ?: "fav",
+                        playlistKey = key,
                         bottomPadding = listBottomPadding,
                         onBack = { navController.popBackStack() },
                         onMore = { song, remove -> optionsRemove = remove; optionsSong = song },
+                        onPickCover = { playlistId?.let { pickCover(true, it) } },
+                        onRemoveCover = {
+                            playlistId?.let {
+                                vm.covers.removePlaylistCover(it)
+                                vm.onPlaylistCoverChanged()
+                                vm.notify("عکس کاور حذف شد")
+                            }
+                        },
                     )
                 }
             }
@@ -368,8 +471,101 @@ private fun AppRoot(vm: AppViewModel) {
                     vm = vm,
                     onBack = { navController.popBackStack() },
                     onAddToPlaylist = { song -> optionsRemove = null; optionsSong = song },
+                    onLyrics = { lyricsSong = vm.currentSong },
+                    onOpenQueue = { navController.navigate("queue") },
+                    onOpenCar = { navController.navigate("car") },
                 )
             }
+            composable("queue") {
+                Box(Modifier.fillMaxSize().statusBarsPadding()) {
+                    QueueScreen(vm, listBottomPadding) { navController.popBackStack() }
+                }
+            }
+            composable("eq") {
+                Box(Modifier.fillMaxSize().statusBarsPadding()) {
+                    EqualizerScreen(vm, listBottomPadding) { navController.popBackStack() }
+                }
+            }
+            composable("artists") {
+                Box(Modifier.fillMaxSize().statusBarsPadding()) {
+                    ArtistsScreen(vm, listBottomPadding, { navController.popBackStack() }) { idx -> navController.navigate("artist/$idx") }
+                }
+            }
+            composable("artist/{index}") { entry ->
+                Box(Modifier.fillMaxSize().statusBarsPadding()) {
+                    ArtistDetailScreen(vm, entry.arguments?.getString("index")?.toIntOrNull() ?: 0, listBottomPadding,
+                        { navController.popBackStack() }) { song -> optionsRemove = null; optionsSong = song }
+                }
+            }
+            composable("albums") {
+                Box(Modifier.fillMaxSize().statusBarsPadding()) {
+                    AlbumsScreen(vm, listBottomPadding, { navController.popBackStack() }) { id -> navController.navigate("album/$id") }
+                }
+            }
+            composable("album/{id}") { entry ->
+                Box(Modifier.fillMaxSize().statusBarsPadding()) {
+                    AlbumDetailScreen(vm, entry.arguments?.getString("id")?.toLongOrNull() ?: 0L, listBottomPadding,
+                        { navController.popBackStack() }) { song -> optionsRemove = null; optionsSong = song }
+                }
+            }
+            composable("folders") {
+                Box(Modifier.fillMaxSize().statusBarsPadding()) {
+                    FoldersScreen(vm, listBottomPadding, { navController.popBackStack() }) { idx -> navController.navigate("folder/$idx") }
+                }
+            }
+            composable("folder/{index}") { entry ->
+                Box(Modifier.fillMaxSize().statusBarsPadding()) {
+                    FolderDetailScreen(vm, entry.arguments?.getString("index")?.toIntOrNull() ?: 0, listBottomPadding,
+                        { navController.popBackStack() }) { song -> optionsRemove = null; optionsSong = song }
+                }
+            }
+            composable("smart") {
+                Box(Modifier.fillMaxSize().statusBarsPadding()) {
+                    SmartScreen(vm, listBottomPadding, { navController.popBackStack() }) { key -> navController.navigate("smart/$key") }
+                }
+            }
+            composable("smart/{key}") { entry ->
+                Box(Modifier.fillMaxSize().statusBarsPadding()) {
+                    SmartDetailScreen(vm, entry.arguments?.getString("key") ?: "", listBottomPadding,
+                        { navController.popBackStack() }) { song -> optionsRemove = null; optionsSong = song }
+                }
+            }
+            composable("stats") {
+                Box(Modifier.fillMaxSize().statusBarsPadding()) {
+                    StatsScreen(vm, listBottomPadding, { navController.popBackStack() }) { navController.navigate("duplicates") }
+                }
+            }
+            composable("duplicates") {
+                Box(Modifier.fillMaxSize().statusBarsPadding()) {
+                    DuplicatesScreen(vm, listBottomPadding) { navController.popBackStack() }
+                }
+            }
+            composable("car") {
+                CarScreen(vm) { navController.popBackStack() }
+            }
+            composable("ringtone/{songId}") { entry ->
+                Box(Modifier.fillMaxSize().statusBarsPadding()) {
+                    val allSongs by vm.songs.collectAsStateWithLifecycle()
+                    val song = allSongs.find { it.id.toString() == entry.arguments?.getString("songId") }
+                    if (song != null) {
+                        RingtoneScreen(vm, song, listBottomPadding) { navController.popBackStack() }
+                    }
+                }
+            }
+        }
+
+        // Gradient fade so list content dissolves behind the floating stack —
+        // combined with the measured bottom padding, nothing is ever hidden.
+        if (!isPlayer) {
+            Box(
+                Modifier.align(Alignment.BottomCenter).fillMaxWidth()
+                    .height(with(density) { bottomStackPx.toDp() } + 34.dp)
+                    .background(
+                        Brush.verticalGradient(
+                            listOf(Color.Transparent, MaterialTheme.colorScheme.background.copy(alpha = 0.92f))
+                        )
+                    )
+            )
         }
 
         // Floating stack: mini player cleanly ABOVE the nav pill, never overlapping.
@@ -391,6 +587,7 @@ private fun AppRoot(vm: AppViewModel) {
                         onOpen = { navController.navigate("player") { launchSingleTop = true } },
                         onTogglePlay = { vm.togglePlayPause() },
                         onNext = { vm.next() },
+                        coverRev = coverRev,
                     )
                 }
                 Spacer(Modifier.height(10.dp))
@@ -419,6 +616,8 @@ private fun AppRoot(vm: AppViewModel) {
             song = song,
             isFavorite = song.id in favorites,
             playlists = playlists,
+            hasCustomCover = vm.covers.hasSongCover(song.id),
+            coverRev = coverRev,
             onDismiss = { optionsSong = null; optionsRemove = null },
             onToggleFavorite = {
                 vm.library.toggleFavorite(song.id)
@@ -432,6 +631,65 @@ private fun AppRoot(vm: AppViewModel) {
             onCreatePlaylist = { createForSong = song; optionsSong = null },
             onRemoveFromPlaylist = optionsRemove?.let { remove ->
                 { remove(); optionsSong = null; optionsRemove = null }
+            },
+            onPlayNext = { vm.playNext(song); optionsSong = null },
+            onAddToQueue = { vm.addToQueue(song); optionsSong = null },
+            onPickCover = { pickCover(false, song.id); optionsSong = null },
+            onRemoveCover = {
+                vm.covers.removeSongCover(song.id)
+                vm.onSongCoverChanged(song.id)
+                vm.notify("کاور به حالت اصلی برگشت")
+                optionsSong = null
+            },
+            onLyrics = { lyricsSong = song; optionsSong = null },
+            onEditTags = { tagSong = song; optionsSong = null },
+            onOpenArtist = {
+                val idx = vm.artists.value.indexOfFirst { it.name == song.artist }
+                if (idx >= 0) navController.navigate("artist/$idx")
+                optionsSong = null
+            },
+            onOpenAlbum = { navController.navigate("album/${song.albumId}"); optionsSong = null },
+            onRingtone = { navController.navigate("ringtone/${song.id}"); optionsSong = null },
+        )
+    }
+
+    // ---- Overlays: crop, lyrics, tag editor ----
+
+    cropRequest?.let { request ->
+        CropScreen(
+            uri = request.uri,
+            onDone = { bitmap ->
+                cropRequest = null
+                if (bitmap != null) {
+                    scope.launch {
+                        val ok = withContext(Dispatchers.IO) {
+                            if (request.target.isPlaylist) vm.covers.savePlaylistCover(request.target.id, bitmap)
+                            else vm.covers.saveSongCover(request.target.id, bitmap)
+                        }
+                        bitmap.recycle()
+                        if (ok) {
+                            if (request.target.isPlaylist) vm.onPlaylistCoverChanged()
+                            else vm.onSongCoverChanged(request.target.id)
+                            vm.notify("عکس کاور ذخیره شد")
+                        } else vm.notify("ذخیره کاور ممکن نشد")
+                    }
+                }
+            },
+            onCancel = { cropRequest = null },
+        )
+    }
+
+    lyricsSong?.let { song ->
+        LyricsSheet(vm = vm, song = song, onDismiss = { lyricsSong = null })
+    }
+
+    tagSong?.let { song ->
+        TagEditDialog(
+            song = song,
+            onDismiss = { tagSong = null },
+            onSave = { title, artist, album ->
+                vm.saveTags(song.id, title, artist, album)
+                tagSong = null
             },
         )
     }
@@ -511,6 +769,41 @@ private fun GlassNavBar(currentRoute: String?, modifier: Modifier = Modifier, on
                     }
                 }
             }
+        }
+    }
+}
+/** Target of a custom-cover pick: song or playlist. */
+private data class CoverTarget(val isPlaylist: Boolean, val id: Long)
+private data class CropRequest(val target: CoverTarget, val uri: Uri)
+
+/** In-app tag editor — never touches the audio file itself. */
+@Composable
+private fun TagEditDialog(song: Song, onDismiss: () -> Unit, onSave: (String, String, String) -> Unit) {
+    var title by remember { mutableStateOf(song.title) }
+    var artist by remember { mutableStateOf(song.artist) }
+    var album by remember { mutableStateOf(song.album) }
+    val extras = LocalAvaExtras.current
+    AvaDialog(
+        onDismiss = onDismiss,
+        title = "ویرایش اطلاعات آهنگ",
+        confirmText = "ذخیره",
+        onConfirm = { if (title.isNotBlank()) onSave(title, artist, album) },
+        dismissText = "انصراف",
+    ) {
+        Column {
+            Text(
+                "فقط داخل پژواک ذخیره می‌شود؛ فایل آهنگ تغییر نمی‌کند.",
+                style = MaterialTheme.typography.bodySmall, color = extras.textDim,
+            )
+            Spacer(Modifier.height(10.dp))
+            OutlinedTextField(value = title, onValueChange = { title = it }, singleLine = true,
+                label = { Text("عنوان") }, modifier = Modifier.fillMaxWidth())
+            Spacer(Modifier.height(8.dp))
+            OutlinedTextField(value = artist, onValueChange = { artist = it }, singleLine = true,
+                label = { Text("خواننده") }, modifier = Modifier.fillMaxWidth())
+            Spacer(Modifier.height(8.dp))
+            OutlinedTextField(value = album, onValueChange = { album = it }, singleLine = true,
+                label = { Text("آلبوم") }, modifier = Modifier.fillMaxWidth())
         }
     }
 }

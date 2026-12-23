@@ -21,11 +21,16 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.QueueMusic
 import androidx.compose.material.icons.automirrored.rounded.Sort
+import androidx.compose.material.icons.rounded.Album
+import androidx.compose.material.icons.rounded.BarChart
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Favorite
+import androidx.compose.material.icons.rounded.Folder
 import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.LibraryMusic
+import androidx.compose.material.icons.rounded.Mic
 import androidx.compose.material.icons.rounded.NewReleases
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Shuffle
@@ -72,6 +77,7 @@ fun LibraryScreen(
     bottomPadding: Dp,
     onMore: (Song) -> Unit,
     onOpenFavorites: () -> Unit,
+    onBrowse: (String) -> Unit = {},
 ) {
     val songs by vm.songs.collectAsStateWithLifecycle()
     val state by vm.libraryState.collectAsStateWithLifecycle()
@@ -79,6 +85,7 @@ fun LibraryScreen(
     val artColors by vm.artColors.collectAsStateWithLifecycle()
     val recent by vm.recentSongs.collectAsStateWithLifecycle()
     val sort by vm.settings.sort.collectAsStateWithLifecycle()
+    val coverRev by vm.coverRev.collectAsStateWithLifecycle()
     val extras = LocalAvaExtras.current
     val listState = rememberLazyListState()
     val scope = androidx.compose.runtime.rememberCoroutineScope()
@@ -168,6 +175,19 @@ fun LibraryScreen(
                             }
                         }
                     }
+                    item(key = "browse", contentType = "chips") {
+                        LazyRow(
+                            contentPadding = PaddingValues(horizontal = 16.dp),
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            modifier = Modifier.padding(bottom = 4.dp),
+                        ) {
+                            item { BrowseChip(Icons.Rounded.Mic, "خواننده‌ها") { onBrowse("artists") } }
+                            item { BrowseChip(Icons.Rounded.Album, "آلبوم‌ها") { onBrowse("albums") } }
+                            item { BrowseChip(Icons.Rounded.Folder, "پوشه‌ها") { onBrowse("folders") } }
+                            item { BrowseChip(Icons.AutoMirrored.Rounded.QueueMusic, "هوشمند") { onBrowse("smart") } }
+                            item { BrowseChip(Icons.Rounded.BarChart, "آمار") { onBrowse("stats") } }
+                        }
+                    }
                     if (recent.isNotEmpty()) {
                         item(key = "recent", contentType = "recent") {
                             Column {
@@ -194,6 +214,7 @@ fun LibraryScreen(
                                                     .shadow(10.dp, RoundedCornerShape(20.dp), ambientColor = extras.gradientColors[0], spotColor = extras.gradientColors[1]),
                                                 corner = 20.dp,
                                                 maxPx = 256,
+                                                coverRev = coverRev,
                                             )
                                             Spacer(Modifier.height(7.dp))
                                             Text(
@@ -238,11 +259,26 @@ fun LibraryScreen(
                                 glowColor = artColors.primary,
                                 onClick = { vm.playSongs(songs, index) },
                                 onMore = { onMore(song) },
+                                coverRev = coverRev,
                             )
                         }
                     }
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun BrowseChip(icon: ImageVector, label: String, onClick: () -> Unit) {
+    GlassCard(Modifier.clip(RoundedCornerShape(17.dp)).clickable { onClick() }, corner = 17.dp) {
+        Row(
+            Modifier.padding(horizontal = 14.dp, vertical = 11.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(icon, null, Modifier.size(17.dp), tint = MaterialTheme.colorScheme.primary)
+            Spacer(Modifier.width(6.dp))
+            Text(label, style = MaterialTheme.typography.labelMedium, maxLines = 1)
         }
     }
 }

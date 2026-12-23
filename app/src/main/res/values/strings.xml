@@ -2,4 +2,7 @@
 <resources>
     <string name="app_name">پژواک</string>
     <string name="notification_channel_name">پخش موسیقی پژواک</string>
+    <string name="widget_small_desc">پژواک — کنترل کوچک پخش</string>
+    <string name="widget_medium_desc">پژواک — کنترل پخش با کاور</string>
+    <string name="tile_label">پژواک</string>
 </resources>

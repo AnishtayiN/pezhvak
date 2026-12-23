@@ -56,13 +56,14 @@ import ava.music.ui.components.SongRow
 import ava.music.ui.theme.LocalAvaExtras
 
 @Composable
-fun SearchScreen(vm: AppViewModel, bottomPadding: Dp, onMore: (Song) -> Unit) {
+fun SearchScreen(vm: AppViewModel, bottomPadding: Dp, onMore: (Song) -> Unit, onOpenArtist: (String) -> Unit = {}) {
     val query by vm.searchQuery.collectAsStateWithLifecycle()
     val results by vm.searchResults.collectAsStateWithLifecycle()
     val playerUi by vm.playerUi.collectAsStateWithLifecycle()
     val artColors by vm.artColors.collectAsStateWithLifecycle()
     val recentSearches by vm.recentSearches.collectAsStateWithLifecycle()
     val trending by vm.trendingArtists.collectAsStateWithLifecycle()
+    val coverRev by vm.coverRev.collectAsStateWithLifecycle()
     val extras = LocalAvaExtras.current
 
     Column(Modifier.fillMaxSize()) {
@@ -148,10 +149,7 @@ fun SearchScreen(vm: AppViewModel, bottomPadding: Dp, onMore: (Song) -> Unit) {
                                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                             ) {
                                 items(trending, key = { it }) { artist ->
-                                    SearchChip(artist) {
-                                        vm.setSearchQuery(artist)
-                                        vm.recordSearch(artist)
-                                    }
+                                    SearchChip(artist) { onOpenArtist(artist) }
                                 }
                             }
                         }
@@ -190,6 +188,7 @@ fun SearchScreen(vm: AppViewModel, bottomPadding: Dp, onMore: (Song) -> Unit) {
                                 vm.playSongs(results, index)
                             },
                             onMore = { onMore(song) },
+                            coverRev = coverRev,
                         )
                     }
                 }

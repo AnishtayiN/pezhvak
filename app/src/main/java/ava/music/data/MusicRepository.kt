@@ -30,6 +30,7 @@ class MusicRepository(private val context: Context) {
             MediaStore.Audio.Media.ALBUM_ID,
             MediaStore.Audio.Media.DURATION,
             MediaStore.Audio.Media.DATE_ADDED,
+            MediaStore.Audio.Media.DATA,
         )
         val selection = "${MediaStore.Audio.Media.IS_MUSIC} != 0"
         val sortOrder = when (order) {
@@ -50,6 +51,7 @@ class MusicRepository(private val context: Context) {
                 val albumIdCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.ALBUM_ID)
                 val durationCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.DURATION)
                 val dateCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.DATE_ADDED)
+                val dataCol = cursor.getColumnIndex(MediaStore.Audio.Media.DATA)
                 var sinceEmit = 0
                 while (cursor.moveToNext()) {
                     val song = runCatching {
@@ -61,6 +63,7 @@ class MusicRepository(private val context: Context) {
                             albumId = cursor.getLong(albumIdCol),
                             durationMs = cursor.getLong(durationCol).coerceAtLeast(0),
                             dateAdded = cursor.getLong(dateCol),
+                            path = if (dataCol >= 0) cursor.getString(dataCol) ?: "" else "",
                         )
                     }.getOrNull() ?: continue // skip malformed rows, never crash
                     songs.add(song)

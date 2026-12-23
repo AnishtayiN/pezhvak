@@ -54,6 +54,7 @@ fun SongRow(
     onClick: () -> Unit,
     onMore: () -> Unit,
     modifier: Modifier = Modifier,
+    coverRev: Int = 0,
 ) {
     val extras = LocalAvaExtras.current
     val interaction = remember { MutableInteractionSource() }
@@ -74,7 +75,7 @@ fun SongRow(
             Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            SongArtwork(song, Modifier.size(56.dp), corner = 16.dp, maxPx = 128)
+            SongArtwork(song, Modifier.size(56.dp), corner = 16.dp, maxPx = 128, coverRev = coverRev)
             Spacer(Modifier.width(13.dp))
             Column(Modifier.weight(1f)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {

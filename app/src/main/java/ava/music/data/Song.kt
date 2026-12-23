@@ -12,6 +12,8 @@ data class Song(
     val albumId: Long,
     val durationMs: Long,
     val dateAdded: Long,
+    /** File path from MediaStore (for .lrc sidecars, folders, ringtone). May be empty. */
+    val path: String = "",
 ) {
     val contentUri: Uri by lazy {
         ContentUris.withAppendedId(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, id)

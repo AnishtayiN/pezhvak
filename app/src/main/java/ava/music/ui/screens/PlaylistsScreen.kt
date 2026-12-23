@@ -24,6 +24,8 @@ import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.Favorite
+import androidx.compose.material.icons.rounded.HideImage
+import androidx.compose.material.icons.rounded.Image
 import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -45,6 +47,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -61,11 +64,14 @@ import ava.music.ui.theme.LocalAvaExtras
 import ava.music.util.Format
 
 @Composable
-fun PlaylistsScreen(vm: AppViewModel, bottomPadding: Dp, onOpen: (String) -> Unit) {
+fun PlaylistsScreen(vm: AppViewModel, bottomPadding: Dp, onOpen: (String) -> Unit, onPickCover: (Playlist) -> Unit = {}, onRemoveCover: (Playlist) -> Unit = {}) {
     val playlists by vm.playlists.collectAsStateWithLifecycle()
     val favorites by vm.favorites.collectAsStateWithLifecycle()
     val songs by vm.songs.collectAsStateWithLifecycle()
+    val coverRev by vm.coverRev.collectAsStateWithLifecycle()
     val extras = LocalAvaExtras.current
+    val context = LocalContext.current
+    val coverStore = (context.applicationContext as ava.music.App).coverStore
     var showCreate by remember { mutableStateOf(false) }
     var renameTarget by remember { mutableStateOf<Playlist?>(null) }
     var deleteTarget by remember { mutableStateOf<Playlist?>(null) }
@@ -124,7 +130,17 @@ fun PlaylistsScreen(vm: AppViewModel, bottomPadding: Dp, onOpen: (String) -> Uni
                     corner = 24.dp,
                 ) {
                     Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
-                        PlaylistCollage(coverSongs, Modifier.size(58.dp))
+                        val customCover = remember(playlist.id, coverRev) { coverStore.playlistCoverUri(playlist.id) }
+                        if (customCover != null) {
+                            coil.compose.AsyncImage(
+                                model = customCover,
+                                contentDescription = null,
+                                contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+                                modifier = Modifier.size(58.dp).clip(RoundedCornerShape(17.dp)),
+                            )
+                        } else {
+                            PlaylistCollage(coverSongs, Modifier.size(58.dp), coverRev)
+                        }
                         Spacer(Modifier.width(14.dp))
                         Column(Modifier.weight(1f)) {
                             Text(playlist.name, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -142,6 +158,18 @@ fun PlaylistsScreen(vm: AppViewModel, bottomPadding: Dp, onOpen: (String) -> Uni
                                 onDismissRequest = { menu = false },
                                 containerColor = extras.bg2,
                             ) {
+                                DropdownMenuItem(
+                                    text = { Text(if (coverStore.hasPlaylistCover(playlist.id)) "تغییر عکس کاور" else "انتخاب عکس کاور", color = MaterialTheme.colorScheme.onSurface) },
+                                    leadingIcon = { Icon(Icons.Rounded.Image, null, Modifier.size(19.dp), tint = MaterialTheme.colorScheme.onSurface) },
+                                    onClick = { onPickCover(playlist); menu = false },
+                                )
+                                if (coverStore.hasPlaylistCover(playlist.id)) {
+                                    DropdownMenuItem(
+                                        text = { Text("حذف عکس کاور", color = MaterialTheme.colorScheme.onSurface) },
+                                        leadingIcon = { Icon(Icons.Rounded.HideImage, null, Modifier.size(19.dp), tint = MaterialTheme.colorScheme.onSurface) },
+                                        onClick = { onRemoveCover(playlist); menu = false },
+                                    )
+                                }
                                 DropdownMenuItem(
                                     text = { Text("تغییر نام", color = MaterialTheme.colorScheme.onSurface) },
                                     leadingIcon = { Icon(Icons.Rounded.Edit, null, Modifier.size(19.dp), tint = MaterialTheme.colorScheme.onSurface) },
@@ -209,7 +237,7 @@ fun PlaylistsScreen(vm: AppViewModel, bottomPadding: Dp, onOpen: (String) -> Uni
 
 /** 2×2 artwork collage for playlist cards; gradient badge when empty. */
 @Composable
-private fun PlaylistCollage(songs: List<ava.music.data.Song>, modifier: Modifier = Modifier) {
+private fun PlaylistCollage(songs: List<ava.music.data.Song>, modifier: Modifier = Modifier, coverRev: Int = 0) {
     if (songs.isEmpty()) {
         GradientIconBadge(Icons.AutoMirrored.Rounded.QueueMusic, modifier, size = 58.dp, corner = 17.dp)
         return
@@ -217,12 +245,12 @@ private fun PlaylistCollage(songs: List<ava.music.data.Song>, modifier: Modifier
     Box(modifier.clip(RoundedCornerShape(17.dp))) {
         Column(Modifier.fillMaxSize()) {
             Row(Modifier.weight(1f)) {
-                SongArtwork(songs.getOrNull(0), Modifier.weight(1f).fillMaxSize(), corner = 0.dp, maxPx = 96)
-                SongArtwork(songs.getOrNull(1) ?: songs.getOrNull(0), Modifier.weight(1f).fillMaxSize(), corner = 0.dp, maxPx = 96)
+                SongArtwork(songs.getOrNull(0), Modifier.weight(1f).fillMaxSize(), corner = 0.dp, maxPx = 96, coverRev = coverRev)
+                SongArtwork(songs.getOrNull(1) ?: songs.getOrNull(0), Modifier.weight(1f).fillMaxSize(), corner = 0.dp, maxPx = 96, coverRev = coverRev)
             }
             Row(Modifier.weight(1f)) {
-                SongArtwork(songs.getOrNull(2) ?: songs.getOrNull(0), Modifier.weight(1f).fillMaxSize(), corner = 0.dp, maxPx = 96)
-                SongArtwork(songs.getOrNull(3) ?: songs.getOrNull(1) ?: songs.getOrNull(0), Modifier.weight(1f).fillMaxSize(), corner = 0.dp, maxPx = 96)
+                SongArtwork(songs.getOrNull(2) ?: songs.getOrNull(0), Modifier.weight(1f).fillMaxSize(), corner = 0.dp, maxPx = 96, coverRev = coverRev)
+                SongArtwork(songs.getOrNull(3) ?: songs.getOrNull(1) ?: songs.getOrNull(0), Modifier.weight(1f).fillMaxSize(), corner = 0.dp, maxPx = 96, coverRev = coverRev)
             }
         }
     }
