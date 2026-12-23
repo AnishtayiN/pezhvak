@@ -2,7 +2,6 @@ package ava.music.ui.screens
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -20,7 +19,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Sort
@@ -28,7 +26,6 @@ import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.LibraryMusic
-import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.material.icons.rounded.NewReleases
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Shuffle
@@ -49,7 +46,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextOverflow
@@ -63,6 +59,7 @@ import ava.music.ui.LibraryState
 import ava.music.ui.components.EmptyState
 import ava.music.ui.components.GlassCard
 import ava.music.ui.components.LoadingState
+import ava.music.ui.components.PezhvakLogo
 import ava.music.ui.components.SongArtwork
 import ava.music.ui.components.SongRow
 import ava.music.ui.theme.LocalAvaExtras
@@ -118,20 +115,11 @@ fun LibraryScreen(
                             Modifier.fillMaxWidth().padding(start = 20.dp, end = 8.dp, top = 14.dp, bottom = 4.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            Box(
-                                Modifier
-                                    .size(46.dp)
-                                    .shadow(12.dp, CircleShape, ambientColor = extras.gradientColors[0], spotColor = extras.gradientColors[1])
-                                    .clip(CircleShape)
-                                    .background(extras.triGradient),
-                                contentAlignment = Alignment.Center,
-                            ) {
-                                Icon(Icons.Rounded.MusicNote, null, Modifier.size(24.dp), tint = Color.White)
-                            }
+                            PezhvakLogo(size = 48.dp)
                             Spacer(Modifier.width(12.dp))
                             Column(Modifier.weight(1f)) {
                                 Text(
-                                    "آوا",
+                                    "پژواک",
                                     style = MaterialTheme.typography.displaySmall.copy(
                                         brush = Brush.linearGradient(extras.gradientColors)
                                     ),

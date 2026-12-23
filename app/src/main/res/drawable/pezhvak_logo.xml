@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- پژواک master logo: equalizer bars forming an abstract «پ» bowl + three dots,
+     inside a rounded glass squircle with aurora gradient and neon glow. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="96dp"
+    android:height="96dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- glass squircle body -->
+    <path android:pathData="M26,6 L82,6 A20,20 0 0 1 102,26 L102,82 A20,20 0 0 1 82,102 L26,102 A20,20 0 0 1 6,82 L6,26 A20,20 0 0 1 26,6 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:startX="6" android:startY="6"
+                android:endX="102" android:endY="102"
+                android:type="linear">
+                <item android:offset="0" android:color="#FF2A1266"/>
+                <item android:offset="0.42" android:color="#FF5B21B6"/>
+                <item android:offset="0.74" android:color="#FF9D174D"/>
+                <item android:offset="1" android:color="#FF1E3A8A"/>
+            </gradient>
+        </aapt:attr>
+    </path>
+    <!-- aurora glows inside the glass -->
+    <path android:pathData="M26,6 L82,6 A20,20 0 0 1 102,26 L102,82 A20,20 0 0 1 82,102 L26,102 A20,20 0 0 1 6,82 L6,26 A20,20 0 0 1 26,6 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:centerX="26" android:centerY="20"
+                android:gradientRadius="72"
+                android:type="radial">
+                <item android:offset="0" android:color="#5938BDF8"/>
+                <item android:offset="1" android:color="#0038BDF8"/>
+            </gradient>
+        </aapt:attr>
+    </path>
+    <path android:pathData="M26,6 L82,6 A20,20 0 0 1 102,26 L102,82 A20,20 0 0 1 82,102 L26,102 A20,20 0 0 1 6,82 L6,26 A20,20 0 0 1 26,6 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:centerX="84" android:centerY="88"
+                android:gradientRadius="66"
+                android:type="radial">
+                <item android:offset="0" android:color="#66EC4899"/>
+                <item android:offset="1" android:color="#00EC4899"/>
+            </gradient>
+        </aapt:attr>
+    </path>
+    <!-- glass top sheen -->
+    <path android:pathData="M26,6 L82,6 A20,20 0 0 1 102,26 L102,44 L6,58 L6,26 A20,20 0 0 1 26,6 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:startX="54" android:startY="6"
+                android:endX="54" android:endY="58"
+                android:type="linear">
+                <item android:offset="0" android:color="#24FFFFFF"/>
+                <item android:offset="1" android:color="#00FFFFFF"/>
+            </gradient>
+        </aapt:attr>
+    </path>
+    <!-- glowing rim -->
+    <path
+        android:pathData="M26,6 L82,6 A20,20 0 0 1 102,26 L102,82 A20,20 0 0 1 82,102 L26,102 A20,20 0 0 1 6,82 L6,26 A20,20 0 0 1 26,6 Z"
+        android:strokeWidth="1.6"
+        android:fillColor="#00000000">
+        <aapt:attr name="android:strokeColor">
+            <gradient
+                android:startX="6" android:startY="6"
+                android:endX="102" android:endY="102"
+                android:type="linear">
+                <item android:offset="0" android:color="#80C4B5FD"/>
+                <item android:offset="0.5" android:color="#59F9A8D4"/>
+                <item android:offset="1" android:color="#8093C5FD"/>
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- neon halo behind the mark -->
+    <path android:pathData="M54,54 m-34,0 a34,34 0 1 1 68,0 a34,34 0 1 1 -68,0">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:centerX="54" android:centerY="55"
+                android:gradientRadius="34"
+                android:type="radial">
+                <item android:offset="0" android:color="#4DA78BFA"/>
+                <item android:offset="1" android:color="#00A78BFA"/>
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- soft outer glow of the bars -->
+    <path
+        android:pathData="M34,37 L34,51 M44,45 L44,55 M54,50 L54,57 M64,45 L64,55 M74,37 L74,51"
+        android:strokeColor="#40C4B5FD"
+        android:strokeWidth="9"
+        android:strokeLineCap="round"
+        android:fillColor="#00000000"/>
+    <!-- equalizer bars forming the «پ» bowl -->
+    <path
+        android:pathData="M34,37 L34,51 M44,45 L44,55 M54,50 L54,57 M64,45 L64,55 M74,37 L74,51"
+        android:strokeWidth="6"
+        android:strokeLineCap="round"
+        android:fillColor="#00000000">
+        <aapt:attr name="android:strokeColor">
+            <gradient
+                android:startX="54" android:startY="32"
+                android:endX="54" android:endY="62"
+                android:type="linear">
+                <item android:offset="0" android:color="#FFFFFFFF"/>
+                <item android:offset="1" android:color="#FFE9D5FF"/>
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- three dots of «پ» with halos -->
+    <path android:pathData="M46,69 m-5.6,0 a5.6,5.6 0 1 1 11.2,0 a5.6,5.6 0 1 1 -11.2,0" android:fillColor="#59EC4899"/>
+    <path android:pathData="M62,69 m-5.6,0 a5.6,5.6 0 1 1 11.2,0 a5.6,5.6 0 1 1 -11.2,0" android:fillColor="#5938BDF8"/>
+    <path android:pathData="M54,77 m-5.6,0 a5.6,5.6 0 1 1 11.2,0 a5.6,5.6 0 1 1 -11.2,0" android:fillColor="#59A78BFA"/>
+    <path android:pathData="M46,69 m-3.2,0 a3.2,3.2 0 1 1 6.4,0 a3.2,3.2 0 1 1 -6.4,0" android:fillColor="#FFF9A8D4"/>
+    <path android:pathData="M62,69 m-3.2,0 a3.2,3.2 0 1 1 6.4,0 a3.2,3.2 0 1 1 -6.4,0" android:fillColor="#FFBAE6FD"/>
+    <path android:pathData="M54,77 m-3.2,0 a3.2,3.2 0 1 1 6.4,0 a3.2,3.2 0 1 1 -6.4,0" android:fillColor="#FFDDD6FE"/>
+</vector>

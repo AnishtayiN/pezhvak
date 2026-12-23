@@ -28,6 +28,12 @@
         </aapt:attr>
     </path>
     <path
-        android:pathData="M58,24 L58,55.5 A8.5,8.5 0 1 1 54,48.2 L54,34 L42,37 L42,61.5 A8.5,8.5 0 1 1 38,54.2 L38,29 Z"
-        android:fillColor="#7B7799"/>
+        android:pathData="M30.2,32.8 L30.2,45.3 M39.1,40 L39.1,48.8 M48,44.4 L48,50.6 M56.9,40 L56.9,48.8 M65.8,32.8 L65.8,45.3"
+        android:strokeColor="#7B7799"
+        android:strokeWidth="5.3"
+        android:strokeLineCap="round"
+        android:fillColor="#00000000"/>
+    <path android:pathData="M40.9,61.3 m-2.8,0 a2.8,2.8 0 1 1 5.6,0 a2.8,2.8 0 1 1 -5.6,0" android:fillColor="#7B7799"/>
+    <path android:pathData="M55.1,61.3 m-2.8,0 a2.8,2.8 0 1 1 5.6,0 a2.8,2.8 0 1 1 -5.6,0" android:fillColor="#7B7799"/>
+    <path android:pathData="M48,68.4 m-2.8,0 a2.8,2.8 0 1 1 5.6,0 a2.8,2.8 0 1 1 -5.6,0" android:fillColor="#7B7799"/>
 </vector>

@@ -23,8 +23,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -71,6 +69,12 @@ fun GlassCard(
         modifier
             .clip(RoundedCornerShape(corner))
             .background(if (strong) extras.glassStrong else extras.glass)
+            .then(
+                // Frosted depth: a faint top-light sheen on strong glass (dark theme).
+                if (strong && extras.isDark) Modifier.background(
+                    Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.05f), Color.Transparent))
+                ) else Modifier
+            )
             .then(
                 if (glowBorder != null) Modifier.border(1.4.dp, glowBorder, RoundedCornerShape(corner))
                 else Modifier.border(1.dp, extras.border, RoundedCornerShape(corner))
@@ -183,7 +187,7 @@ fun EmptyState(
         verticalArrangement = Arrangement.Center,
     ) {
         Box(contentAlignment = Alignment.Center) {
-            // layered gradient illustration
+            // layered gradient illustration around the پژواک identity mark
             Box(
                 Modifier.size(132.dp).clip(CircleShape)
                     .background(Brush.radialGradient(listOf(extras.gradientColors[0].copy(alpha = 0.14f), Color.Transparent)))
@@ -192,7 +196,10 @@ fun EmptyState(
                 Modifier.size(104.dp).clip(CircleShape)
                     .background(Brush.radialGradient(listOf(extras.gradientColors[1].copy(alpha = 0.16f), Color.Transparent)))
             )
-            GradientIconBadge(icon, size = 78.dp, corner = 26.dp, brush = extras.triGradient)
+            Box(contentAlignment = Alignment.BottomEnd) {
+                PezhvakLogo(size = 84.dp)
+                GradientIconBadge(icon, size = 32.dp, corner = 11.dp)
+            }
         }
         Spacer(Modifier.height(22.dp))
         Text(title, style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
@@ -232,19 +239,10 @@ fun LoadingState(text: String, modifier: Modifier = Modifier) {
                     .background(Brush.radialGradient(listOf(extras.gradientColors[0].copy(alpha = 0.20f), Color.Transparent)))
             )
             Box(
-                Modifier.scale(2f - pulse).size(84.dp).clip(CircleShape)
+                Modifier.size(84.dp).clip(CircleShape)
                     .background(Brush.radialGradient(listOf(extras.gradientColors[1].copy(alpha = 0.18f), Color.Transparent)))
             )
-            Box(
-                Modifier.size(64.dp).clip(CircleShape).background(extras.triGradient),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(
-                    Icons.Rounded.MusicNote, null,
-                    Modifier.size(30.dp).graphicsLayer { this.alpha = alpha },
-                    tint = Color.White,
-                )
-            }
+            PezhvakLogo(size = 64.dp, modifier = Modifier.graphicsLayer { this.alpha = alpha })
         }
         Spacer(Modifier.height(20.dp))
         Text(text, style = MaterialTheme.typography.bodyMedium, color = extras.textDim)

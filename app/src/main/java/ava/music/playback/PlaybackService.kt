@@ -55,6 +55,11 @@ class PlaybackService : MediaSessionService() {
                     exo.prepare()
                 } else {
                     exo.pause()
+                    android.widget.Toast.makeText(
+                        this@PlaybackService,
+                        "این فایل قابل پخش نیست؛ ممکن است خراب یا پشتیبانی‌نشده باشد.",
+                        android.widget.Toast.LENGTH_LONG,
+                    ).show()
                 }
             }
         })

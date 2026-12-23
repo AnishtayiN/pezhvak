@@ -28,6 +28,15 @@ class SettingsStore(context: Context) {
     private val _rotateCover = MutableStateFlow(prefs.getBoolean(KEY_ROTATE, false))
     val rotateCover: StateFlow<Boolean> = _rotateCover
 
+    /** Whether the first-launch "make default music player" prompt was already answered. */
+    private val _defaultPromptShown = MutableStateFlow(prefs.getBoolean(KEY_DEFAULT_PROMPT, false))
+    val defaultPromptShown: StateFlow<Boolean> = _defaultPromptShown
+
+    fun setDefaultPromptShown() {
+        _defaultPromptShown.value = true
+        prefs.edit().putBoolean(KEY_DEFAULT_PROMPT, true).apply()
+    }
+
     fun setTheme(mode: ThemeMode) {
         _theme.value = mode
         prefs.edit().putString(KEY_THEME, mode.name).apply()
@@ -47,5 +56,6 @@ class SettingsStore(context: Context) {
         private const val KEY_THEME = "theme"
         private const val KEY_SORT = "sort"
         private const val KEY_ROTATE = "rotate_cover"
+        private const val KEY_DEFAULT_PROMPT = "default_prompt_shown"
     }
 }

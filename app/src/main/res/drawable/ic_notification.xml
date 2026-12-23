@@ -1,10 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Flat white equalizer «پ» mark for the status bar / notification. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
     android:viewportWidth="24"
     android:viewportHeight="24">
     <path
-        android:pathData="M17,4 L17,14.2 A3.4,3.4 0 1 1 15,11.1 L15,7.4 L9,8.9 L9,17.2 A3.4,3.4 0 1 1 7,14.1 L7,6 Z"
-        android:fillColor="#FFFFFF"/>
+        android:pathData="M5,6.5 L5,12 M8.5,9 L8.5,13.5 M12,10.5 L12,14.5 M15.5,9 L15.5,13.5 M19,6.5 L19,12"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="2.2"
+        android:strokeLineCap="round"
+        android:fillColor="#00000000"/>
+    <path android:pathData="M9.5,18 m-1.2,0 a1.2,1.2 0 1 1 2.4,0 a1.2,1.2 0 1 1 -2.4,0" android:fillColor="#FFFFFF"/>
+    <path android:pathData="M14.5,18 m-1.2,0 a1.2,1.2 0 1 1 2.4,0 a1.2,1.2 0 1 1 -2.4,0" android:fillColor="#FFFFFF"/>
+    <path android:pathData="M12,20.6 m-1.2,0 a1.2,1.2 0 1 1 2.4,0 a1.2,1.2 0 1 1 -2.4,0" android:fillColor="#FFFFFF"/>
 </vector>

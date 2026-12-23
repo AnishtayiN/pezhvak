@@ -4,7 +4,9 @@ import android.Manifest
 import android.app.Application
 import android.content.pm.PackageManager
 import android.graphics.drawable.BitmapDrawable
+import android.net.Uri
 import android.os.Build
+import android.provider.OpenableColumns
 import androidx.compose.ui.graphics.Color
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.AndroidViewModel
@@ -14,6 +16,7 @@ import androidx.media3.common.MediaMetadata
 import androidx.media3.common.Player
 import androidx.palette.graphics.Palette
 import ava.music.App
+import ava.music.data.ExternalPlayback
 import ava.music.data.Playlist
 import ava.music.data.ScanUpdate
 import ava.music.data.Song
@@ -34,6 +37,8 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -91,11 +96,8 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
     val searchResults: StateFlow<List<Song>> =
         combine(_songs, _searchQuery) { songs, q ->
-            val query = q.trim()
-            if (query.isEmpty()) emptyList()
-            else songs.asSequence().filter {
-                it.title.contains(query, true) || it.artist.contains(query, true) || it.album.contains(query, true)
-            }.take(300).toList()
+            if (q.trim().isEmpty()) emptyList()
+            else ExternalPlayback.matchSongs(songs, q).take(300)
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     val recentSongs: StateFlow<List<Song>> =
@@ -118,6 +120,11 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     val message: StateFlow<String?> = _message
     fun notify(msg: String) { _message.value = msg }
     fun consumeMessage() { _message.value = null }
+
+    /** Set when an external file / voice search starts playback and the player should open. */
+    private val _openPlayer = MutableStateFlow(false)
+    val openPlayer: StateFlow<Boolean> = _openPlayer
+    fun consumeOpenPlayer() { _openPlayer.value = false }
 
     private var scanJob: Job? = null
     private var listener: Player.Listener? = null
@@ -169,7 +176,12 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         // On track change: remember history + extract artwork colors app-wide.
         viewModelScope.launch {
             _playerUi.map { it.mediaId }.distinctUntilChanged().collect { mediaId ->
-                val id = mediaId?.toLongOrNull() ?: return@collect
+                val id = mediaId?.toLongOrNull()
+                if (id == null) {
+                    // External file (opened from another app): default identity colors.
+                    if (mediaId != null) _artColors.value = ArtColors()
+                    return@collect
+                }
                 library.recordPlayed(id)
                 extractColors(id)
             }
@@ -278,6 +290,48 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         val list = _songs.value
         val index = list.indexOfFirst { it.id == song.id }
         if (index >= 0) playSongs(list, index) else playSongs(listOf(song), 0)
+    }
+
+    /**
+     * Immediately plays an audio file opened from another app (VIEW / SEND)
+     * and asks the UI to open the Now Playing screen. Works even before the
+     * library scan finishes and without library permission (the URI is granted).
+     */
+    fun playExternalUri(uri: Uri) {
+        viewModelScope.launch {
+            val c = controller.filterNotNull().first()
+            val rawName = withContext(Dispatchers.IO) {
+                runCatching {
+                    app.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)
+                        ?.use { cur -> if (cur.moveToFirst()) cur.getString(0) else null }
+                }.getOrNull() ?: uri.lastPathSegment
+            }
+            val item = MediaItem.Builder()
+                .setMediaId("ext:$uri")
+                .setUri(uri)
+                .setMediaMetadata(
+                    MediaMetadata.Builder()
+                        .setTitle(ExternalPlayback.titleFromFileName(rawName))
+                        .build()
+                )
+                .build()
+            c.setMediaItem(item)
+            c.prepare()
+            c.play()
+            _openPlayer.value = true
+        }
+    }
+
+    /** Voice / assistant MEDIA_PLAY_FROM_SEARCH. Returns false when nothing matched. */
+    suspend fun playFromSearch(query: String): Boolean {
+        libraryState.first { it !is LibraryState.Scanning }
+        val matches = ExternalPlayback.matchSongs(_songs.value, query)
+        if (matches.isEmpty()) return false
+        controller.filterNotNull().first()
+        if (query.isBlank()) playSongs(matches, matches.indices.random(), shuffle = true)
+        else playSongs(matches, 0)
+        _openPlayer.value = true
+        return true
     }
 
     fun togglePlayPause() {

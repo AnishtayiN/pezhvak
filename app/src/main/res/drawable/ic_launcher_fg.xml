@@ -1,24 +1,54 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Adaptive foreground: equalizer «پ» mark + three glowing dots (safe zone aware). -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- orbit ring -->
+
+    <!-- neon halo behind the mark -->
+    <path android:pathData="M54,55 m-32,0 a32,32 0 1 1 64,0 a32,32 0 1 1 -64,0">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:centerX="54" android:centerY="55"
+                android:gradientRadius="32"
+                android:type="radial">
+                <item android:offset="0" android:color="#40A78BFA"/>
+                <item android:offset="1" android:color="#00A78BFA"/>
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- soft outer glow of the bars -->
     <path
-        android:pathData="M54,26 A28,28 0 1 1 53.99,26 Z"
-        android:strokeColor="#66FFFFFF"
-        android:strokeWidth="1.6"
+        android:pathData="M34,37 L34,51 M44,45 L44,55 M54,50 L54,57 M64,45 L64,55 M74,37 L74,51"
+        android:strokeColor="#40C4B5FD"
+        android:strokeWidth="9"
+        android:strokeLineCap="round"
         android:fillColor="#00000000"/>
-    <!-- glowing double note -->
+    <!-- equalizer bars forming the «پ» bowl -->
     <path
-        android:pathData="M64,34 L64,60.5 A8.5,8.5 0 1 1 60,53.2 L60,42 L48,45 L48,66.5 A8.5,8.5 0 1 1 44,59.2 L44,39 Z"
-        android:fillColor="#FFFFFF"/>
-    <path
-        android:pathData="M64,34 L44,39 L44,44.5 L64,39.5 Z"
-        android:fillColor="#E9D5FF"/>
-    <!-- spark -->
-    <path
-        android:pathData="M72,30 L73.4,33.6 L77,35 L73.4,36.4 L72,40 L70.6,36.4 L67,35 L70.6,33.6 Z"
-        android:fillColor="#BAE6FD"/>
+        android:pathData="M34,37 L34,51 M44,45 L44,55 M54,50 L54,57 M64,45 L64,55 M74,37 L74,51"
+        android:strokeWidth="6"
+        android:strokeLineCap="round"
+        android:fillColor="#00000000">
+        <aapt:attr name="android:strokeColor">
+            <gradient
+                android:startX="54" android:startY="32"
+                android:endX="54" android:endY="62"
+                android:type="linear">
+                <item android:offset="0" android:color="#FFFFFFFF"/>
+                <item android:offset="1" android:color="#FFE9D5FF"/>
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- three dots of «پ» with halos -->
+    <path android:pathData="M46,69 m-5.6,0 a5.6,5.6 0 1 1 11.2,0 a5.6,5.6 0 1 1 -11.2,0" android:fillColor="#59EC4899"/>
+    <path android:pathData="M62,69 m-5.6,0 a5.6,5.6 0 1 1 11.2,0 a5.6,5.6 0 1 1 -11.2,0" android:fillColor="#5938BDF8"/>
+    <path android:pathData="M54,77 m-5.6,0 a5.6,5.6 0 1 1 11.2,0 a5.6,5.6 0 1 1 -11.2,0" android:fillColor="#59A78BFA"/>
+    <path android:pathData="M46,69 m-3.2,0 a3.2,3.2 0 1 1 6.4,0 a3.2,3.2 0 1 1 -6.4,0" android:fillColor="#FFF9A8D4"/>
+    <path android:pathData="M62,69 m-3.2,0 a3.2,3.2 0 1 1 6.4,0 a3.2,3.2 0 1 1 -6.4,0" android:fillColor="#FFBAE6FD"/>
+    <path android:pathData="M54,77 m-3.2,0 a3.2,3.2 0 1 1 6.4,0 a3.2,3.2 0 1 1 -6.4,0" android:fillColor="#FFDDD6FE"/>
 </vector>

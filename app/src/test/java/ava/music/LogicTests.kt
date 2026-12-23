@@ -1,5 +1,6 @@
 package ava.music
 
+import ava.music.data.ExternalPlayback
 import ava.music.data.Playlist
 import ava.music.data.PlaylistCodec
 import ava.music.data.RecentList
@@ -137,5 +138,41 @@ class SongSortTest {
     @Test
     fun byDateDescending() {
         assertEquals(listOf(1L, 3L, 2L), SongSort.sort(songs, SortOrder.DATE_ADDED).map { it.id })
+    }
+}
+
+class ExternalPlaybackTest {
+    @Test
+    fun titleStripsFoldersAndExtension() {
+        assertEquals("Baraye", ExternalPlayback.titleFromFileName("/storage/music/Baraye.mp3"))
+        assertEquals("Sogand", ExternalPlayback.titleFromFileName("content://x/y/Sogand.FLAC"))
+        assertEquals("track one", ExternalPlayback.titleFromFileName("track_one.m4a"))
+        assertEquals("song", ExternalPlayback.titleFromFileName("C:\\Windows\\song.wav"))
+    }
+
+    @Test
+    fun titleFallbacks() {
+        assertEquals("آهنگ", ExternalPlayback.titleFromFileName(null))
+        assertEquals("آهنگ", ExternalPlayback.titleFromFileName(""))
+        assertEquals("آهنگ", ExternalPlayback.titleFromFileName(".mp3"))
+        assertEquals("noext", ExternalPlayback.titleFromFileName("noext"))
+    }
+
+    private val songs = listOf(
+        Song(1, "Baraye", "Shervin", "album", 1, 1000, 1),
+        Song(2, "Salam", "Mohsen", "Best", 1, 1000, 2),
+    )
+
+    @Test
+    fun matchByTitleArtistAlbum() {
+        assertEquals(listOf(1L), ExternalPlayback.matchSongs(songs, "baraye").map { it.id })
+        assertEquals(listOf(2L), ExternalPlayback.matchSongs(songs, "mohsen").map { it.id })
+        assertEquals(listOf(2L), ExternalPlayback.matchSongs(songs, "best").map { it.id })
+        assertTrue(ExternalPlayback.matchSongs(songs, "nothing").isEmpty())
+    }
+
+    @Test
+    fun blankQueryReturnsWholeLibrary() {
+        assertEquals(songs, ExternalPlayback.matchSongs(songs, "  "))
     }
 }

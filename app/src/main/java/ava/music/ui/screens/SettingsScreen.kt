@@ -24,6 +24,7 @@ import androidx.compose.material.icons.rounded.BugReport
 import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.DarkMode
 import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.rounded.PlayCircle
 import androidx.compose.material.icons.rounded.RadioButtonChecked
 import androidx.compose.material.icons.rounded.RadioButtonUnchecked
 import androidx.compose.material3.Icon
@@ -49,8 +50,11 @@ import ava.music.data.SortOrder
 import ava.music.data.ThemeMode
 import ava.music.ui.AppViewModel
 import ava.music.ui.components.AvaDialog
+import ava.music.ui.components.DefaultPlayerStepsDialog
 import ava.music.ui.components.GlassCard
 import ava.music.ui.components.GradientIconBadge
+import ava.music.ui.components.PezhvakLogo
+import ava.music.ui.components.openDefaultPlayerSettings
 import ava.music.ui.theme.LocalAvaExtras
 import ava.music.util.CrashReporter
 
@@ -63,6 +67,7 @@ fun SettingsScreen(vm: AppViewModel, bottomPadding: Dp) {
     val context = LocalContext.current
     var report by remember { mutableStateOf<String?>(null) }
     var showReport by remember { mutableStateOf(false) }
+    var showDefaultSteps by remember { mutableStateOf(false) }
 
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)
@@ -110,6 +115,24 @@ fun SettingsScreen(vm: AppViewModel, bottomPadding: Dp) {
             }
         }
         Spacer(Modifier.height(12.dp))
+        SettingsCard(Icons.Rounded.PlayCircle, "پخش‌کننده پیش‌فرض موسیقی") {
+            Text(
+                "اگر پژواک پخش‌کننده پیش‌فرض گوشی باشد، آهنگ‌هایی که از مدیریت فایل یا برنامه‌های دیگر باز می‌کنید، مستقیم در پژواک پخش می‌شوند.",
+                style = MaterialTheme.typography.bodySmall, color = extras.textDim,
+                modifier = Modifier.padding(horizontal = 16.dp),
+            )
+            Row(
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp))
+                    .clickable { showDefaultSteps = true }
+                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(Icons.Rounded.PlayCircle, null, Modifier.size(20.dp), tint = MaterialTheme.colorScheme.primary)
+                Spacer(Modifier.width(10.dp))
+                Text("تنظیم پژواک به‌عنوان پیش‌فرض", style = MaterialTheme.typography.bodyLarge)
+            }
+        }
+        Spacer(Modifier.height(12.dp))
         SettingsCard(Icons.Rounded.BugReport, "گزارش خطا") {
             Text(
                 "اگر مشکلی پیش بیاید، گزارش آن اینجا نگه داشته می‌شود تا بتوانید کپی و ارسال کنید.",
@@ -131,14 +154,21 @@ fun SettingsScreen(vm: AppViewModel, bottomPadding: Dp) {
             }
         }
         Spacer(Modifier.height(12.dp))
-        SettingsCard(Icons.Rounded.Info, "درباره آوا") {
-            Column(Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) {
-                Text("نسخه ۲٫۰٫۰", style = MaterialTheme.typography.bodyMedium)
-                Spacer(Modifier.height(4.dp))
-                Text(
-                    "پخش‌کننده موسیقی محلی با پشتیبانی از MP3، FLAC، WAV، OGG و M4A. پخش در پس‌زمینه، کنترل از صفحه قفل و اعلان.",
-                    style = MaterialTheme.typography.bodySmall, color = extras.textDim,
-                )
+        SettingsCard(Icons.Rounded.Info, "درباره پژواک") {
+            Row(
+                Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                PezhvakLogo(size = 52.dp)
+                Spacer(Modifier.width(14.dp))
+                Column(Modifier.weight(1f)) {
+                    Text("پژواک — نسخه ۴٫۰٫۰", style = MaterialTheme.typography.bodyMedium)
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        "پخش‌کننده موسیقی محلی با پشتیبانی از MP3، FLAC، WAV، OGG و M4A. پخش در پس‌زمینه، کنترل از صفحه قفل و اعلان، و پخش فایل‌ها از برنامه‌های دیگر.",
+                        style = MaterialTheme.typography.bodySmall, color = extras.textDim,
+                    )
+                }
             }
         }
         Spacer(Modifier.height(bottomPadding + 16.dp))
@@ -155,7 +185,7 @@ fun SettingsScreen(vm: AppViewModel, bottomPadding: Dp) {
             onConfirm = if (report != null) {
                 {
                     val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                    clipboard.setPrimaryClip(ClipData.newPlainText("Ava error report", report))
+                    clipboard.setPrimaryClip(ClipData.newPlainText("Pezhvak error report", report))
                     vm.notify("گزارش کپی شد")
                 }
             } else null,
@@ -172,6 +202,13 @@ fun SettingsScreen(vm: AppViewModel, bottomPadding: Dp) {
                 }
             }
         }
+    }
+
+    if (showDefaultSteps) {
+        DefaultPlayerStepsDialog(
+            onOpenSettings = { showDefaultSteps = false; openDefaultPlayerSettings(context) },
+            onDismiss = { showDefaultSteps = false },
+        )
     }
 }
 

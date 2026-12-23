@@ -68,7 +68,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.style.TextDirection
@@ -88,9 +90,12 @@ import ava.music.ui.AppViewModel
 import ava.music.ui.LibraryState
 import ava.music.ui.components.AmbientGlow
 import ava.music.ui.components.AvaDialog
+import ava.music.ui.components.DefaultPlayerPromptDialog
+import ava.music.ui.components.DefaultPlayerStepsDialog
 import ava.music.ui.components.GlassCard
 import ava.music.ui.components.MiniPlayer
 import ava.music.ui.components.SongOptionsSheet
+import ava.music.ui.components.openDefaultPlayerSettings
 import ava.music.ui.screens.LibraryScreen
 import ava.music.ui.screens.NowPlayingScreen
 import ava.music.ui.screens.PermissionScreen
@@ -102,12 +107,20 @@ import ava.music.ui.screens.SettingsScreen
 import ava.music.ui.theme.AvaTheme
 import ava.music.ui.theme.LocalAvaExtras
 import ava.music.util.CrashReporter
+import ava.music.util.IncomingIntent
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.consumeAsFlow
 
 class MainActivity : ComponentActivity() {
+
+    /** Audio VIEW/SEND and play-from-search intents, consumed by the UI. */
+    val incomingIntents = Channel<Intent>(Channel.UNLIMITED)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         installSplashScreen()
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        if (savedInstanceState == null) offerIncoming(intent)
         setContent {
             val vm: AppViewModel = viewModel()
             val theme by vm.settings.theme.collectAsStateWithLifecycle()
@@ -121,6 +134,17 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        offerIncoming(intent)
+    }
+
+    private fun offerIncoming(intent: Intent?) {
+        if (intent == null || intent.action == Intent.ACTION_MAIN) return
+        incomingIntents.trySend(intent)
     }
 }
 
@@ -136,7 +160,7 @@ private val tabs = listOf(
 @Composable
 private fun AppRoot(vm: AppViewModel) {
     val context = LocalContext.current
-    val activity = context as ComponentActivity
+    val activity = context as MainActivity
     val extras = LocalAvaExtras.current
     val view = LocalView.current
     val libraryState by vm.libraryState.collectAsStateWithLifecycle()
@@ -180,7 +204,7 @@ private fun AppRoot(vm: AppViewModel) {
             confirmText = "کپی گزارش",
             onConfirm = {
                 val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                cm.setPrimaryClip(ClipData.newPlainText("Ava error report", report))
+                cm.setPrimaryClip(ClipData.newPlainText("Pezhvak error report", report))
                 vm.notify("گزارش کپی شد")
             },
             dismissText = "بستن و پاک کردن",
@@ -192,6 +216,22 @@ private fun AppRoot(vm: AppViewModel) {
                 )
                 Spacer(Modifier.height(8.dp))
                 Text(report, style = MaterialTheme.typography.bodySmall.copy(textDirection = TextDirection.Ltr))
+            }
+        }
+    }
+
+    // Audio files opened from other apps / voice search: play immediately.
+    // Runs BEFORE the permission gate so a shared file plays even without
+    // library permission (the content URI itself is granted by the sender).
+    LaunchedEffect(Unit) {
+        activity.incomingIntents.consumeAsFlow().collect { intent ->
+            val uri = IncomingIntent.audioUri(intent)
+            when {
+                uri != null -> vm.playExternalUri(uri)
+                IncomingIntent.isPlayFromSearch(intent) ->
+                    if (!vm.playFromSearch(IncomingIntent.searchQuery(intent))) {
+                        vm.notify("آهنگی مطابق جست‌وجو پیدا نشد")
+                    }
             }
         }
     }
@@ -216,8 +256,52 @@ private fun AppRoot(vm: AppViewModel) {
     val currentRoute = backStack?.destination?.route
     val isPlayer = currentRoute == "player"
     val showMini = playerUi.hasItems && !isPlayer
-    // Generous bottom padding so nothing ever hides behind mini player + nav.
-    val listBottomPadding = if (showMini) 200.dp else 130.dp
+
+    // Overlap-proof bottom padding: measured from the REAL floating stack
+    // (mini player + nav pill + system navigation insets), never a guess.
+    val density = LocalDensity.current
+    var bottomStackPx by remember { mutableStateOf(with(density) { 140.dp.roundToPx() }) }
+    val listBottomPadding = with(density) { bottomStackPx.toDp() } + 24.dp
+
+    // External playback / voice search → open the Now Playing screen.
+    val openPlayer by vm.openPlayer.collectAsStateWithLifecycle()
+    LaunchedEffect(openPlayer, currentRoute) {
+        if (openPlayer) {
+            if (currentRoute != "player") {
+                navController.navigate("player") { launchSingleTop = true }
+            }
+            vm.consumeOpenPlayer()
+        }
+    }
+
+    // First-launch default-player prompt (shown once; also reachable from Settings).
+    val defaultPromptShown by vm.settings.defaultPromptShown.collectAsStateWithLifecycle()
+    var showDefaultPrompt by remember { mutableStateOf(false) }
+    var showDefaultSteps by remember { mutableStateOf(false) }
+    LaunchedEffect(defaultPromptShown, libraryState, crashReport) {
+        if (!defaultPromptShown && crashReport == null && libraryState !is LibraryState.Scanning) {
+            showDefaultPrompt = true
+        }
+    }
+    if (showDefaultPrompt) {
+        DefaultPlayerPromptDialog(
+            onConfirm = {
+                vm.settings.setDefaultPromptShown()
+                showDefaultPrompt = false
+                showDefaultSteps = true
+            },
+            onDecline = {
+                vm.settings.setDefaultPromptShown()
+                showDefaultPrompt = false
+            },
+        )
+    }
+    if (showDefaultSteps) {
+        DefaultPlayerStepsDialog(
+            onOpenSettings = { showDefaultSteps = false; openDefaultPlayerSettings(context) },
+            onDismiss = { showDefaultSteps = false },
+        )
+    }
 
     var optionsSong by remember { mutableStateOf<Song?>(null) }
     var optionsRemove by remember { mutableStateOf<(() -> Unit)?>(null) }
@@ -292,6 +376,7 @@ private fun AppRoot(vm: AppViewModel) {
         if (!isPlayer) {
             Column(
                 Modifier.align(Alignment.BottomCenter).navigationBarsPadding()
+                    .onSizeChanged { bottomStackPx = it.height }
             ) {
                 AnimatedVisibility(
                     visible = showMini,
@@ -325,7 +410,7 @@ private fun AppRoot(vm: AppViewModel) {
 
         SnackbarHost(
             snackbarHost,
-            Modifier.align(Alignment.BottomCenter).padding(bottom = 210.dp),
+            Modifier.align(Alignment.BottomCenter).padding(bottom = listBottomPadding),
         )
     }
 

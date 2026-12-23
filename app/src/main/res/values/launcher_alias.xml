@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Fallback launcher icon for API 24/25 (adaptive icon takes over on 26+) -->
-    <item name="ic_launcher" type="mipmap" tools:ignore="ReferenceType">@drawable/ic_launcher_legacy</item>
+    <item name="ic_launcher" type="mipmap" tools:ignore="ReferenceType">@drawable/pezhvak_logo</item>
 </resources>

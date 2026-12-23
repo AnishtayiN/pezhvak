@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">آوا</string>
-    <string name="notification_channel_name">پخش موسیقی</string>
+    <string name="app_name">پژواک</string>
+    <string name="notification_channel_name">پخش موسیقی پژواک</string>
 </resources>
