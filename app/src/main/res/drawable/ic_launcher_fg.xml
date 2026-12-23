@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- orbit ring -->
+    <path
+        android:pathData="M54,26 A28,28 0 1 1 53.99,26 Z"
+        android:strokeColor="#66FFFFFF"
+        android:strokeWidth="1.6"
+        android:fillColor="#00000000"/>
+    <!-- glowing double note -->
+    <path
+        android:pathData="M64,34 L64,60.5 A8.5,8.5 0 1 1 60,53.2 L60,42 L48,45 L48,66.5 A8.5,8.5 0 1 1 44,59.2 L44,39 Z"
+        android:fillColor="#FFFFFF"/>
+    <path
+        android:pathData="M64,34 L44,39 L44,44.5 L64,39.5 Z"
+        android:fillColor="#E9D5FF"/>
+    <!-- spark -->
+    <path
+        android:pathData="M72,30 L73.4,33.6 L77,35 L73.4,36.4 L72,40 L70.6,36.4 L67,35 L70.6,33.6 Z"
+        android:fillColor="#BAE6FD"/>
+</vector>
