@@ -10,6 +10,8 @@ import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
@@ -34,6 +36,7 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -49,6 +52,8 @@ import androidx.compose.material.icons.rounded.GraphicEq
 import androidx.compose.material.icons.rounded.Lyrics
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.RadioButtonChecked
+import androidx.compose.material.icons.rounded.RadioButtonUnchecked
 import androidx.compose.material.icons.rounded.Repeat
 import androidx.compose.material.icons.rounded.RepeatOne
 import androidx.compose.material.icons.rounded.Shuffle
@@ -84,8 +89,11 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.media3.common.Player
+import ava.music.data.LyricsOverlayLogic
+import ava.music.data.LyricsPosition
 import ava.music.data.Song
 import ava.music.ui.AppViewModel
+import ava.music.ui.components.ArtworkLyricsOverlay
 import ava.music.ui.components.AvaDialog
 import ava.music.ui.components.GlassCard
 import ava.music.ui.components.GlowingWaveform
@@ -130,6 +138,9 @@ fun NowPlayingScreen(
     val song = vm.currentSong
     var showSleepDialog by remember { mutableStateOf(false) }
     var showSpeedDialog by remember { mutableStateOf(false) }
+    var showLyricsChooser by remember { mutableStateOf(false) }
+    val lyricsPos = LyricsPosition.fromKey(extrasMap[ava.music.data.Prefs.LYRICS_POS])
+    var overlayHidden by remember { mutableStateOf(false) }
     var heartBurst by remember { mutableStateOf(false) }
     LaunchedEffect(heartBurst) {
         if (heartBurst) { kotlinx.coroutines.delay(750); heartBurst = false }
@@ -224,10 +235,14 @@ fun NowPlayingScreen(
                             },
                         )
                     }
-                    .pointerInput(song?.id) {
+                    .pointerInput(song?.id, lyricsPos) {
                         detectTapGestures(
                             onDoubleTap = { _ ->
                                 song?.let { vm.library.toggleFavorite(it.id); heartBurst = true }
+                            },
+                            onLongPress = { _ ->
+                                // Quick toggle of the on-artwork lyrics overlay.
+                                if (lyricsPos == LyricsPosition.ARTWORK) overlayHidden = !overlayHidden
                             },
                         )
                     },
@@ -294,6 +309,46 @@ fun NowPlayingScreen(
                     Modifier.size(120.dp).graphicsLayer { alpha = 0.9f },
                     tint = MaterialTheme.colorScheme.secondary,
                 )
+            }
+            // --- v6.2 «روی کاور» lyrics overlay (private/locked songs: song == null → hidden) ---
+            androidx.compose.animation.AnimatedVisibility(
+                visible = LyricsOverlayLogic.shouldShowOverlay(lyricsPos, song != null, overlayHidden),
+                enter = fadeIn(tween(320)) + scaleIn(tween(320), initialScale = 0.96f),
+                exit = fadeOut(tween(220)) + scaleOut(tween(220), targetScale = 0.96f),
+                modifier = if (rotateCover) Modifier.align(Alignment.Center)
+                else Modifier.align(Alignment.TopCenter).padding(bottom = 50.dp),
+            ) {
+                song?.let { s ->
+                    ArtworkLyricsOverlay(
+                        vm = vm,
+                        song = s,
+                        circle = rotateCover,
+                        onHide = { overlayHidden = true },
+                        onOpenSheet = onLyrics,
+                        modifier = Modifier.fillMaxHeight().aspectRatio(1f, matchHeightConstraintsFirst = true),
+                    )
+                }
+            }
+            // Small chip to bring the overlay back after the quick hide.
+            androidx.compose.animation.AnimatedVisibility(
+                visible = lyricsPos == LyricsPosition.ARTWORK && song != null && overlayHidden,
+                enter = fadeIn(tween(260)),
+                exit = fadeOut(tween(200)),
+                modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 6.dp),
+            ) {
+                GlassCard(
+                    Modifier.clip(RoundedCornerShape(50)).clickable { overlayHidden = false },
+                    corner = 50.dp,
+                ) {
+                    Row(
+                        Modifier.padding(horizontal = 13.dp, vertical = 7.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Icon(Icons.Rounded.Lyrics, "نمایش متن روی کاور", Modifier.size(16.dp), tint = glowA)
+                        Spacer(Modifier.width(6.dp))
+                        Text("نمایش متن", style = MaterialTheme.typography.labelMedium, color = extras.textDim)
+                    }
+                }
             }
             }
 
@@ -390,8 +445,11 @@ fun NowPlayingScreen(
                 horizontalArrangement = Arrangement.Center,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                IconButton(onClick = onLyrics) {
-                    Icon(Icons.Rounded.Lyrics, "متن آهنگ", Modifier.size(22.dp), tint = extras.textDim)
+                IconButton(onClick = { showLyricsChooser = true }) {
+                    Icon(
+                        Icons.Rounded.Lyrics, "متن آهنگ", Modifier.size(22.dp),
+                        tint = if (lyricsPos != LyricsPosition.OFF) glowA else extras.textDim,
+                    )
                 }
                 TextButton(onClick = { showSpeedDialog = true }) {
                     Text(
@@ -454,6 +512,51 @@ fun NowPlayingScreen(
                     TextButton(onClick = { vm.cancelSleepTimer(); showSleepDialog = false }, modifier = Modifier.fillMaxWidth()) {
                         Text("لغو تایمر", color = MaterialTheme.colorScheme.error, modifier = Modifier.fillMaxWidth())
                     }
+                }
+            }
+        }
+    }
+
+    if (showLyricsChooser) {
+        AvaDialog(
+            onDismiss = { showLyricsChooser = false },
+            title = "نمایش متن آهنگ",
+            dismissText = "بستن",
+        ) {
+            Column {
+                Text(
+                    "جای نمایش متن در صفحه پخش را انتخاب کنید؛ انتخاب شما ذخیره می‌شود.",
+                    style = MaterialTheme.typography.bodySmall, color = extras.textDim,
+                )
+                Spacer(Modifier.height(8.dp))
+                LyricsPosition.entries.forEach { pos ->
+                    val selected = lyricsPos == pos
+                    Row(
+                        Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp))
+                            .clickable {
+                                vm.settings.setExtra(ava.music.data.Prefs.LYRICS_POS, pos.key)
+                                overlayHidden = false
+                                showLyricsChooser = false
+                                if (pos == LyricsPosition.SECTION) onLyrics()
+                            }
+                            .padding(horizontal = 8.dp, vertical = 9.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Icon(
+                            if (selected) Icons.Rounded.RadioButtonChecked else Icons.Rounded.RadioButtonUnchecked,
+                            null, Modifier.size(20.dp),
+                            tint = if (selected) glowA else extras.textDim,
+                        )
+                        Spacer(Modifier.width(10.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text(pos.labelFa, style = MaterialTheme.typography.bodyLarge)
+                            Text(pos.hintFa, style = MaterialTheme.typography.bodySmall, color = extras.textDim)
+                        }
+                    }
+                }
+                Spacer(Modifier.height(6.dp))
+                TextButton(onClick = { showLyricsChooser = false; onLyrics() }, modifier = Modifier.fillMaxWidth()) {
+                    Text("باز کردن بخش کامل متن (ویرایش / افزودن)", color = glowA)
                 }
             }
         }

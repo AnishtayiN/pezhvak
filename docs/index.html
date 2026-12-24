@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>پژواک — پخش‌کننده موسیقی فارسی اندروید | Pezhvak</title>
+<meta name="description" content="پژواک: پخش‌کننده موسیقی محلی اندروید، کاملاً فارسی و راست‌به‌چپ. متن هم‌زمان روی کاور، تم دلخواه، حذف صدای خواننده، موج صدا، فهرست خصوصی و ده‌ها قابلیت دیگر — بدون تبلیغ و ردیابی. Pezhvak: the Persian Android music player.">
+<meta name="theme-color" content="#07080F">
+<link rel="canonical" href="https://pezhvak.anishtayin.loc.cc/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="پژواک — Pezhvak">
+<meta property="og:title" content="پژواک — پخش‌کننده موسیقی فارسی اندروید">
+<meta property="og:description" content="سبک، شیشه‌ای، خیره‌کننده. متن هم‌زمان روی کاور، تم‌های دلخواه، کارائوکه و موج صدا — بدون تبلیغ و ردیابی.">
+<meta property="og:url" content="https://pezhvak.anishtayin.loc.cc/">
+<meta property="og:image" content="https://pezhvak.anishtayin.loc.cc/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="پژواک — Pezhvak">
+<meta name="twitter:description" content="پخش‌کننده موسیقی فارسی اندروید — سبک، شیشه‌ای، خیره‌کننده.">
+<meta name="twitter:image" content="https://pezhvak.anishtayin.loc.cc/assets/og.png">
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="preload" href="assets/fonts/vazirmatn_bold.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="preload" href="assets/fonts/vazirmatn_regular.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="assets/site.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"پژواک — Pezhvak","operatingSystem":"Android 7.0+","applicationCategory":"MultimediaApplication","offers":{"@type":"Offer","price":"0"},"inLanguage":["fa","en"],"url":"https://pezhvak.anishtayin.loc.cc/","downloadUrl":"https://github.com/AnishtayiN/pezhvak/releases/latest","softwareVersion":"6.2.0"}
+</script>
+</head>
+<body>
+
+<!-- ambient background -->
+<div class="ambient" aria-hidden="true">
+  <div class="mesh"></div>
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+  <div class="grain"></div>
+</div>
+
+<!-- icon sprite -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 21h16"/></symbol>
+    <symbol id="i-github" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.55v-2.15c-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.19 1.76 1.19 1.03 1.76 2.7 1.25 3.35.96.1-.75.4-1.25.72-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.79 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.24 2.76.12 3.05.74.81 1.18 1.83 1.18 3.09 0 4.42-2.69 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z"/></symbol>
+    <symbol id="i-next" viewBox="0 0 24 24" fill="currentColor"><path d="M6 5l9 7-9 7V5z"/><rect x="16.6" y="5" width="2.4" height="14" rx="1"/></symbol>
+    <symbol id="i-prev" viewBox="0 0 24 24" fill="currentColor"><path d="M18 5l-9 7 9 7V5z"/><rect x="5" y="5" width="2.4" height="14" rx="1"/></symbol>
+    <symbol id="i-shuffle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h3.5c5.5 0 8 12 13.5 12M3 18h3.5c2.4 0 4.1-2.3 5.6-4.9M21 6h-1c-2.4 0-4.1 2.3-5.6 4.9M18 3l3 3-3 3m0 6 3 3-3 3"/></symbol>
+    <symbol id="i-repeat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l4 4-4 4M3 11V9a4 4 0 0 1 4-4h14M7 22l-4-4 4-4m14-1v2a4 4 0 0 1-4 4H3"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-8.2-5.3-10-10C.8 7.6 2.7 4 6.2 4c2.2 0 3.9 1.3 5.8 3.4C13.9 5.3 15.6 4 17.8 4c3.5 0 5.4 3.6 4.2 7-1.8 4.7-10 10-10 10Z"/></symbol>
+    <symbol id="i-lyrics" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M7 9h10M7 13h6M7 17h4"/></symbol>
+    <symbol id="i-eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18M10.6 5.1A9.8 9.8 0 0 1 12 5c7 0 10 7 10 7a17 17 0 0 1-3.2 4.2M6.6 6.6A16.6 16.6 0 0 0 2 12s3 7 10 7c1.5 0 2.9-.3 4.1-.9M9.9 9.9a3 3 0 0 0 4.2 4.2"/></symbol>
+    <symbol id="i-queue" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h13M3 10h13M3 14h7"/><path d="M15 13v8l6-4z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-album" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.6"/></symbol>
+    <symbol id="i-pluslist" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M3 6h12M3 10h12M3 14h7M17 12v8m-4-4h8"/></symbol>
+    <symbol id="i-eq" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M6 4v16M12 4v16M18 4v16"/><circle cx="6" cy="9" r="2.2" fill="currentColor" stroke="none"/><circle cx="12" cy="15" r="2.2" fill="currentColor" stroke="none"/><circle cx="18" cy="7" r="2.2" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-wave" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h2l2-5 3 10 3-14 3 12 2-7 2 4h3"/></symbol>
+    <symbol id="i-speed" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4.5 19a9.5 9.5 0 1 1 15 0"/><path d="M12 13l4-5"/><circle cx="12" cy="14" r="1.8" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></symbol>
+    <symbol id="i-mic-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18M9 5a3 3 0 0 1 6 0v5c0 .5-.1 1-.4 1.4M9 9v1a3 3 0 0 0 4.6 2.5M5 11a7 7 0 0 0 10.5 6M19 11c0 1.5-.5 2.9-1.3 4M12 18v3"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.8 2.6 4 5.6 4 9s-1.2 6.4-4 9c-2.8-2.6-4-5.6-4-9s1.2-6.4 4-9Z"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="10.5" width="15" height="10" rx="3"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.5" r="1.6" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-fingerprint" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M7 5.2A8 8 0 0 1 20 12c0 3-.5 5.8-1.4 8M4.6 8.5A8 8 0 0 0 4 12c0 2.5.5 4.8 1.5 6.8M12 8a4 4 0 0 1 4 4c0 2.4-.4 4.7-1.2 6.7M8 12a4 4 0 0 1 .6-2.1M8.2 15.5c.3 1.9.9 3.6 1.8 5.1M12 12c0 3-.6 5.8-1.7 8.3"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.4"/><path d="M2.5 20c.7-3.4 3.3-5.5 6.5-5.5s5.8 2.1 6.5 5.5M16 5a3.4 3.4 0 0 1 0 6.5M18.5 14.9c1.7.8 2.8 2.4 3 5.1"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a6 6 0 0 1 12 0c0 5 2 6 2 6H4s2-1 2-6M10 19a2.2 2.2 0 0 0 4 0"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M5 20v-7M11 20V5M17 20v-10M2.5 20h19"/></symbol>
+    <symbol id="i-widget" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3.5" y="3.5" width="7.4" height="7.4" rx="2"/><rect x="13.1" y="3.5" width="7.4" height="7.4" rx="2"/><rect x="3.5" y="13.1" width="7.4" height="7.4" rx="2"/><rect x="13.1" y="13.1" width="7.4" height="7.4" rx="2"/></symbol>
+    <symbol id="i-car" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16v-4l2-5h12l2 5v4M4 12h16"/><circle cx="7.5" cy="16.5" r="1.8"/><circle cx="16.5" cy="16.5" r="1.8"/></symbol>
+    <symbol id="i-save" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8M2.5 3.5h19V8h-19zM10 12h4"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 5v5h-5M4 19v-5h5"/><path d="M5.5 9a7.5 7.5 0 0 1 12.6-2.5L20 10M4 14l1.9 3.5A7.5 7.5 0 0 0 18.5 15"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M19 14v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h5"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.4-4.4"/></symbol>
+    <symbol id="i-music" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V6l11-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></symbol>
+    <symbol id="i-fullscreen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5m11-5v5h-5"/></symbol>
+    <symbol id="i-palette" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18c1.5 0 2.2-1 1.6-2.2-.8-1.6.2-3.3 2-3.3H18a3.5 3.5 0 0 0 3-3.5C21 7 17 3 12 3Z"/><circle cx="7.6" cy="10.5" r="1.2" fill="currentColor" stroke="none"/><circle cx="11" cy="7.3" r="1.2" fill="currentColor" stroke="none"/><circle cx="15.6" cy="8.6" r="1.2" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-droplet" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M12 3s6.5 6.6 6.5 11a6.5 6.5 0 0 1-13 0C5.5 9.6 12 3 12 3Z"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 12.5 5 5 10-11"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></symbol>
+    <symbol id="i-sparkle" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.1 6.3L21 10l-6.9 1.7L12 18l-2.1-6.3L3 10l6.9-1.7Z"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5 20 6v6c0 5-3.4 8.3-8 9.5C7.4 20.3 4 17 4 12V6Z"/><path d="m8.7 12 2.3 2.3 4.3-4.6"/></symbol>
+    <symbol id="i-wifi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M2.5 9a14 14 0 0 1 19 0M5.5 12.5a9.5 9.5 0 0 1 13 0M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19.3" r="1.4" fill="currentColor" stroke="none"/></symbol>
+  </defs>
+</svg>
+
+<!-- ==================== NAV ==================== -->
+<header class="nav" id="nav">
+  <div class="container">
+    <a class="brand" href="#top" aria-label="پژواک">
+      <img src="assets/logo.svg" alt="" width="38" height="38">
+      <span class="l-fa">پژواک</span><span class="l-en">Pezhvak</span>
+    </a>
+    <nav class="nav-links" aria-label="بخش‌ها">
+      <a href="#features"><span class="l-fa">امکانات</span><span class="l-en">Features</span></a>
+      <a href="#lyrics"><span class="l-fa">متن آهنگ</span><span class="l-en">Lyrics</span></a>
+      <a href="#gallery"><span class="l-fa">گالری</span><span class="l-en">Gallery</span></a>
+      <a href="#themes"><span class="l-fa">تم‌ها</span><span class="l-en">Themes</span></a>
+      <a href="#new"><span class="l-fa">تازه‌ها</span><span class="l-en">What's new</span></a>
+      <a href="#install"><span class="l-fa">نصب</span><span class="l-en">Install</span></a>
+      <a href="#faq"><span class="l-fa">پرسش‌ها</span><span class="l-en">FAQ</span></a>
+    </nav>
+    <div class="nav-actions">
+      <button class="icon-btn" id="langToggle" aria-label="Switch language">EN</button>
+      <button class="icon-btn" id="themeToggle" aria-label="تغییر روشن/تاریک">
+        <svg class="t-sun"><use href="#i-sun"/></svg>
+        <svg class="t-moon" style="display:none"><use href="#i-moon"/></svg>
+      </button>
+      <a class="icon-btn" href="https://github.com/AnishtayiN/pezhvak" target="_blank" rel="noopener" aria-label="GitHub">
+        <svg><use href="#i-github"/></svg>
+      </a>
+      <a class="btn btn-primary dl-link" href="https://github.com/AnishtayiN/pezhvak/releases/latest">
+        <svg><use href="#i-download"/></svg><span class="l-fa">دانلود</span><span class="l-en">Download</span>
+      </a>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+
+<!-- ==================== HERO ==================== -->
+<section class="hero">
+  <div class="container">
+    <div class="hero-copy">
+      <img class="hero-logo" src="assets/logo.svg" alt="نشان پژواک — موج صدایی که حرف پ را می‌سازد" width="92" height="92">
+      <div class="eyebrow reveal"><span class="l-fa">نسخه <b class="ver-text">۶٫۲٫۰</b> منتشر شد</span><span class="l-en">Version <b class="ver-text">6.2.0</b> is out</span></div>
+      <h1 class="reveal" style="--d:.06s"><span class="l-fa">پژواک</span><span class="l-en">Pezhvak</span></h1>
+      <p class="tagline reveal" style="--d:.12s">
+        <span class="l-fa">موسیقی تو، با پژواکِ خودش.</span>
+        <span class="l-en">Your music, with its own echo.</span>
+      </p>
+      <p class="sub reveal" style="--d:.18s">
+        <span class="l-fa">پخش‌کننده موسیقی محلی اندروید — کاملاً فارسی و راست‌به‌چپ. متن هم‌زمان روی کاور، تم‌هایی که خودتان می‌سازید، کارائوکه، موج صدا و ده‌ها قابلیت دیگر. بدون تبلیغ، بدون ردیابی؛ همه‌چیز روی دستگاه شما.</span>
+        <span class="l-en">The local music player for Android — Persian-first, right-to-left. Synced lyrics on the artwork, themes you build yourself, karaoke, waveform seek and dozens more. No ads, no tracking; everything stays on your device.</span>
+      </p>
+      <div class="badges reveal" style="--d:.24s">
+        <span class="badge"><span class="dot"></span><span class="l-fa">نسخه</span><span class="l-en">Version</span> <b class="ver-text">۶٫۲٫۰</b></span>
+        <span class="badge"><span class="l-fa">حجم</span><span class="l-en">Size</span> <b class="size-text">≈ ۳٫۵ MB</b></span>
+        <span class="badge"><span class="l-fa">اندروید ۷ به بالا</span><span class="l-en">Android 7+</span></span>
+        <span class="badge"><svg style="width:13px;height:13px;color:var(--violet)"><use href="#i-shield"/></svg><span class="l-fa">بدون ردیابی</span><span class="l-en">No tracking</span></span>
+      </div>
+      <div class="hero-ctas reveal" style="--d:.3s">
+        <a class="btn btn-primary btn-big dl-link" href="https://github.com/AnishtayiN/pezhvak/releases/latest">
+          <svg><use href="#i-download"/></svg>
+          <span class="l-fa">دانلود جدیدترین APK</span><span class="l-en">Download latest APK</span>
+        </a>
+        <a class="btn btn-ghost btn-big" href="https://github.com/AnishtayiN/pezhvak" target="_blank" rel="noopener">
+          <svg><use href="#i-github"/></svg>
+          <span class="l-fa">گیت‌هاب</span><span class="l-en">GitHub</span>
+        </a>
+      </div>
+      <p class="hero-note reveal" style="--d:.36s">
+        <span class="l-fa">به‌روزرسانی روی نسخه قبلی، فهرست‌ها، متن‌ها، تم‌ها و آمار شما را حفظ می‌کند.</span>
+        <span class="l-en">Updates install over the previous version and keep your playlists, lyrics, themes and stats.</span>
+      </p>
+    </div>
+
+    <!-- animated phone: faithful Now Playing recreation -->
+    <div class="hero-stage" aria-hidden="true">
+      <div class="stage-glow"></div>
+      <div class="chip chip-1"><svg><use href="#i-lyrics"/></svg><span class="l-fa">متن روی کاور</span><span class="l-en">On-artwork lyrics</span></div>
+      <div class="chip chip-2"><svg><use href="#i-palette"/></svg><span class="l-fa">تم دلخواه</span><span class="l-en">Custom themes</span></div>
+      <div class="chip chip-3"><svg><use href="#i-mic-off"/></svg><span class="l-fa">حذف صدای خواننده</span><span class="l-en">Vocal removal</span></div>
+      <div class="chip chip-4"><svg><use href="#i-wave"/></svg><span class="l-fa">موج صدا</span><span class="l-en">Waveform seek</span></div>
+      <div class="chip chip-5"><svg><use href="#i-fingerprint"/></svg><span class="l-fa">فهرست خصوصی</span><span class="l-en">Private playlists</span></div>
+
+      <div class="phone lyrics-on" id="heroPhone">
+        <div class="screen">
+          <div class="np-top">
+            <svg style="width:14px;height:14px"><use href="#i-chevron" transform="rotate(90 12 12)"/></svg>
+            <span>در حال پخش</span>
+            <span class="np-icons">
+              <svg><use href="#i-eq"/></svg><svg><use href="#i-queue"/></svg><svg><use href="#i-album"/></svg><svg><use href="#i-pluslist"/></svg>
+            </span>
+          </div>
+          <div class="np-art">
+            <div class="art-mark"><img src="assets/logo.svg" alt=""></div>
+            <div class="np-lyrics">
+              <span class="ly-hide"><svg><use href="#i-eye-off"/></svg></span>
+              <span class="ly" id="lyPrev">شب که می‌رسد، صدا می‌ماند</span>
+              <span class="ly active" id="lyActive">پژواکِ تو در جانِ من است</span>
+              <span class="ly" id="lyNext">تا صبح با ما بخوان</span>
+            </div>
+          </div>
+          <div class="np-title">
+            <div><div class="t">بارانِ بهاری</div><div class="a">خواننده ناشناس</div></div>
+            <svg><use href="#i-heart"/></svg>
+          </div>
+          <div class="np-panel">
+            <div class="np-wave" data-bars="44" data-played="26"></div>
+            <div class="np-times"><span>۱:۲۴</span><span>۳:۴۷</span></div>
+            <div class="np-controls">
+              <svg><use href="#i-shuffle"/></svg>
+              <svg style="width:20px;height:20px"><use href="#i-prev"/></svg>
+              <span class="np-play"><svg><use href="#i-pause"/></svg></span>
+              <svg style="width:20px;height:20px"><use href="#i-next"/></svg>
+              <svg><use href="#i-repeat"/></svg>
+            </div>
+          </div>
+          <div class="np-bottom">
+            <svg class="ly-btn"><use href="#i-lyrics"/></svg>
+            <svg><use href="#i-speed"/></svg>
+            <svg><use href="#i-clock"/></svg>
+            <svg><use href="#i-car"/></svg>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== MARQUEE ==================== -->
+<div class="marquee" aria-hidden="true">
+  <div class="marquee-track">
+    <span><span class="l-fa">متن هم‌زمان روی کاور</span><span class="l-en">Synced on-artwork lyrics</span></span>
+    <span><span class="l-fa">تم دلخواه من</span><span class="l-en">Custom theme builder</span></span>
+    <span><span class="l-fa">حذف صدای خواننده</span><span class="l-en">Vocal removal</span></span>
+    <span><span class="l-fa">اسلو و ریورب</span><span class="l-en">Slowed + Reverb</span></span>
+    <span><span class="l-fa">موج صدا</span><span class="l-en">Waveform seek</span></span>
+    <span><span class="l-fa">فهرست خصوصی</span><span class="l-en">Private playlists</span></span>
+    <span><span class="l-fa">شنیدن دسته‌جمعی</span><span class="l-en">Listen together</span></span>
+    <span><span class="l-fa">زنگ‌ساز دقیق</span><span class="l-en">Ringtone trimmer</span></span>
+    <span><span class="l-fa">متن روی صفحه قفل</span><span class="l-en">Lock-screen lyrics</span></span>
+    <span><span class="l-fa">بدون تبلیغ و ردیابی</span><span class="l-en">No ads, no tracking</span></span>
+    <span><span class="l-fa">متن هم‌زمان روی کاور</span><span class="l-en">Synced on-artwork lyrics</span></span>
+    <span><span class="l-fa">تم دلخواه من</span><span class="l-en">Custom theme builder</span></span>
+    <span><span class="l-fa">حذف صدای خواننده</span><span class="l-en">Vocal removal</span></span>
+    <span><span class="l-fa">اسلو و ریورب</span><span class="l-en">Slowed + Reverb</span></span>
+    <span><span class="l-fa">موج صدا</span><span class="l-en">Waveform seek</span></span>
+    <span><span class="l-fa">فهرست خصوصی</span><span class="l-en">Private playlists</span></span>
+    <span><span class="l-fa">شنیدن دسته‌جمعی</span><span class="l-en">Listen together</span></span>
+    <span><span class="l-fa">زنگ‌ساز دقیق</span><span class="l-en">Ringtone trimmer</span></span>
+    <span><span class="l-fa">متن روی صفحه قفل</span><span class="l-en">Lock-screen lyrics</span></span>
+    <span><span class="l-fa">بدون تبلیغ و ردیابی</span><span class="l-en">No ads, no tracking</span></span>
+  </div>
+</div>
+
+<!-- ==================== FEATURES ==================== -->
+<section class="section" id="features">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="eyebrow"><span class="l-fa">همه‌چیز برای موسیقی</span><span class="l-en">Everything for music</span></span>
+      <h2><span class="l-fa">یک پخش‌کننده، <span class="grad-text">بیست قابلیتِ جدی</span></span><span class="l-en">One player, <span class="grad-text">twenty serious features</span></span></h2>
+      <p><span class="l-fa">هرکدام با وسواس ساخته شده — سبک، روان و فارسی. حتی با کتابخانه‌های ۱۰۰۰+ آهنگ.</span><span class="l-en">Each one crafted with care — light, smooth and Persian-first. Even with 1,000+ song libraries.</span></p>
+    </div>
+    <div class="features-grid">
+      <article class="feature glass tilt reveal"><span class="f-new"><span class="l-fa">جدید</span><span class="l-en">New</span></span><div class="f-icon"><svg><use href="#i-lyrics"/></svg></div><h3><span class="l-fa">متن روی کاور</span><span class="l-en">On-artwork lyrics</span></h3><p><span class="l-fa">متن هم‌زمان روی کاور آهنگ؛ خط فعلی درخشان، بقیه محو. ضربه روی هر خط = رفتن به همان لحظه. با یک دکمه یا نگه‌داشتن انگشت خاموش/روشن می‌شود.</span><span class="l-en">Synced lyrics over the artwork; the current line glows, neighbors fade. Tap a line to seek. Toggle instantly with a button or long-press.</span></p></article>
+      <article class="feature glass tilt reveal" style="--d:.06s"><div class="f-icon"><svg><use href="#i-globe"/></svg></div><h3><span class="l-fa">متن آنلاین خودکار</span><span class="l-en">Auto online lyrics</span></h3><p><span class="l-fa">دریافت خودکار متن هم‌زمان و ساده از LRCLIB رایگان؛ کش روی دستگاه، نشان «متن آنلاین»، ویرایش و زمان‌بندی دستی. متن دستی همیشه اولویت دارد.</span><span class="l-en">Automatic synced & plain lyrics from free LRCLIB; cached on device, "online lyrics" badge, editing and tap-sync. Manual lyrics always win.</span></p></article>
+      <article class="feature glass tilt reveal" style="--d:.12s"><div class="f-icon"><svg><use href="#i-fullscreen"/></svg></div><h3><span class="l-fa">بخش جدا + تمام‌صفحه</span><span class="l-en">Separate full-screen lyrics</span></h3><p><span class="l-fa">بخش جداگانه متن با هایلایت karaoke، اسکرول خودکار، ضربه برای جابه‌جایی و نمای تمام‌صفحه — دست‌نخورده و همیشه در دسترس.</span><span class="l-en">The separate lyrics sheet with karaoke highlighting, auto-scroll, tap-to-seek and a full-screen mode — unchanged, always available.</span></p></article>
+      <article class="feature glass tilt reveal" style="--d:.18s"><div class="f-icon"><svg><use href="#i-lock"/></svg></div><h3><span class="l-fa">متن روی صفحه قفل</span><span class="l-en">Lock-screen lyrics</span></h3><p><span class="l-fa">خط هم‌زمان فعلی در اعلان پخش + نمای تمام‌صفحه اختیاری روی صفحه قفل با کاور محو و خط درخشان. کم‌مصرف؛ خصوصی‌ها پنهان.</span><span class="l-en">The current synced line in the media notification + an optional full lock-screen view with blurred art and a glowing line. Battery-safe; private songs hidden.</span></p></article>
+      <article class="feature glass tilt reveal"><div class="f-icon"><svg><use href="#i-palette"/></svg></div><h3><span class="l-fa">تم‌ها + سازنده تم دلخواه</span><span class="l-en">Themes + custom builder</span></h3><p><span class="l-fa">۶ تم آماده خیره‌کننده + سازنده کامل: رنگ‌ها با چرخ رنگ و Hex و پالت از کاور، پس‌زمینه عکس/شفق/شیشه، گردی، درخشش، اندازه فونت — با پیش‌نمایش زنده.</span><span class="l-en">6 stunning presets + a full builder: color wheel, hex & palette-from-cover, photo/aurora/glass backgrounds, corners, glow, font size — with live preview.</span></p></article>
+      <article class="feature glass tilt reveal" style="--d:.06s"><div class="f-icon"><svg><use href="#i-droplet"/></svg></div><h3><span class="l-fa">رنگ پویا از کاور</span><span class="l-en">Dynamic cover colors</span></h3><p><span class="l-fa">رنگ هر آهنگ از کاورش استخراج می‌شود و پلیر، مینی‌پلیر و دکمه‌ها را هم‌رنگ می‌کند — قابل خاموش کردن در هر تم.</span><span class="l-en">Each song's colors are drawn from its cover and tint the player, mini player and buttons — can be disabled per theme.</span></p></article>
+      <article class="feature glass tilt reveal" style="--d:.12s"><div class="f-icon"><svg><use href="#i-mic-off"/></svg></div><h3><span class="l-fa">حذف صدای خواننده / کارائوکه</span><span class="l-en">Vocal removal / karaoke</span></h3><p><span class="l-fa">پردازش زنده و آفلاین بدون هوش مصنوعی سنگین؛ شدت قابل تنظیم، هم‌زمان با اکولایزر و سرعت؛ ذخیره نسخه کارائوکه در Music/Pezhvak.</span><span class="l-en">Real-time offline DSP, no heavy ML; adjustable strength, works with EQ & speed; save a karaoke copy to Music/Pezhvak.</span></p></article>
+      <article class="feature glass tilt reveal" style="--d:.18s"><div class="f-icon"><svg><use href="#i-speed"/></svg></div><h3><span class="l-fa">سرعت و کوک صدا</span><span class="l-en">Speed & pitch</span></h3><p><span class="l-fa">سرعت ۰٫۵ تا ۲ برابر بدون تغییر کوک + کنترل مستقل کوک؛ ماندگار بین آهنگ‌ها.</span><span class="l-en">0.5–2× speed without pitch change + independent pitch control; persists across tracks.</span></p></article>
+      <article class="feature glass tilt reveal"><div class="f-icon"><svg><use href="#i-clock"/></svg></div><h3><span class="l-fa">پیش‌تنظیم‌های اسلو</span><span class="l-en">Slowed presets</span></h3><p><span class="l-fa">«اسلو و ریورب» ۰٫۸۵ و «اسلو سنگین» ۰٫۸۰ کنار اسلایدرها؛ یک ضربه تا حال‌وهوای slowed + reverb.</span><span class="l-en">"Slowed + Reverb" 0.85 and "Heavy Slowed" 0.80 next to the sliders; one tap to the slowed + reverb mood.</span></p></article>
+      <article class="feature glass tilt reveal" style="--d:.06s"><div class="f-icon"><svg><use href="#i-wave"/></svg></div><h3><span class="l-fa">موج صدا برای جابه‌جایی</span><span class="l-en">Waveform seek</span></h3><p><span class="l-fa">موج واقعی آهنگ به سبک ساندکلاد با گرادیان درخشان، ضربه/کشیدن و حباب زمان؛ محاسبه پس‌زمینه و کش.</span><span class="l-en">The song's real decoded waveform, SoundCloud-style, glowing gradient, tap/drag with a time bubble; background computation + cache.</span></p></article>
+      <article class="feature glass tilt reveal" style="--d:.12s"><div class="f-icon"><svg><use href="#i-fingerprint"/></svg></div><h3><span class="l-fa">فهرست‌های خصوصی</span><span class="l-en">Private playlists</span></h3><p><span class="l-fa">قفل با اثر انگشت/چهره یا رمز؛ آهنگ‌ها، کاور و تعداد پنهان؛ اعلان و صفحه قفل فقط «آهنگ خصوصی». رمز هرگز در پشتیبان نمی‌رود.</span><span class="l-en">Lock with biometrics or a PIN; songs, cover and count hidden; notification & lock screen only say "private song". The PIN never travels in backups.</span></p></article>
+      <article class="feature glass tilt reveal" style="--d:.18s"><div class="f-icon"><svg><use href="#i-wifi"/></svg></div><h3><span class="l-fa">شنیدن دسته‌جمعی</span><span class="l-en">Listen together</span></h3><p><span class="l-fa">روی وای‌فای مشترک، بدون سرور و اینترنت: کد + QR، هم‌گامی زیر ۰٫۳ ثانیه، کنترل با میزبان؛ خصوصی‌ها به اشتراک نمی‌روند.</span><span class="l-en">On shared Wi-Fi, no server, no internet: code + QR, sync under ~300 ms, host controls; private songs are never shared.</span></p></article>
+      <article class="feature glass tilt reveal"><div class="f-icon"><svg><use href="#i-bell"/></svg></div><h3><span class="l-fa">زنگ‌ساز دقیق</span><span class="l-en">Precision ringtone trimmer</span></h3><p><span class="l-fa">موج بزرگ‌نمایی‌شونده، دستگیره میلی‌ثانیه‌ای، چسبیدن به اوج، پیش‌نمایش حلقه‌ای، فید؛ فایل اصلی دست‌نخورده.</span><span class="l-en">Zoomable waveform, millisecond handles, snap-to-peak, loop preview, fade & normalize; the original file stays untouched.</span></p></article>
+      <article class="feature glass tilt reveal" style="--d:.06s"><div class="f-icon"><svg><use href="#i-chart"/></svg></div><h3><span class="l-fa">فهرست هوشمند + آمار</span><span class="l-en">Smart playlists & stats</span></h3><p><span class="l-fa">پرتکرارترین‌ها، تازه‌ها، گمشده‌ها؛ زمان گوش دادن، خواننده‌های برتر، نمودار روزانه و کارت اشتراکی «پژواکِ من».</span><span class="l-en">Most played, new, forgotten; listening time, top artists, daily chart and a shareable "My Pezhvak" card.</span></p></article>
+      <article class="feature glass tilt reveal" style="--d:.12s"><div class="f-icon"><svg><use href="#i-widget"/></svg></div><h3><span class="l-fa">ویجت و کاشی سریع</span><span class="l-en">Widgets & quick tile</span></h3><p><span class="l-fa">ویجت شیشه‌ای کوچک و متوسط با رنگ کاور و کنترل زنده + کاشی تنظیمات سریع.</span><span class="l-en">Small & medium glass widgets tinted by the artwork with live controls + a Quick Settings tile.</span></p></article>
+      <article class="feature glass tilt reveal" style="--d:.18s"><div class="f-icon"><svg><use href="#i-car"/></svg></div><h3><span class="l-fa">حالت خودرو</span><span class="l-en">Car mode</span></h3><p><span class="l-fa">دکمه‌های غول‌پیکر برای رانندگی + پخش خودکار با اتصال بلوتوث (اختیاری).</span><span class="l-en">Giant buttons for driving + optional Bluetooth auto-start.</span></p></article>
+      <article class="feature glass tilt reveal"><div class="f-icon"><svg><use href="#i-save"/></svg></div><h3><span class="l-fa">پشتیبان‌گیری یک‌فایلی</span><span class="l-en">One-file backup</span></h3><p><span class="l-fa">فهرست‌ها، علاقه‌مندی‌ها، کاورها، متن‌ها، تم‌ها، تنظیمات (حتی جای متن آهنگ) و آمار — در یک فایل، روی دستگاه خودتان.</span><span class="l-en">Playlists, favorites, covers, lyrics, themes, settings (including lyrics position) & stats — one file, stored where you choose.</span></p></article>
+      <article class="feature glass tilt reveal" style="--d:.06s"><div class="f-icon"><svg><use href="#i-refresh"/></svg></div><h3><span class="l-fa">به‌روزرسانی داخل برنامه</span><span class="l-en">In-app updates</span></h3><p><span class="l-fa">بررسی روزانه یا دستی از گیت‌هاب؛ «دانلود و نصب» با نوار پیشرفت. آفلاین ساکت؛ بدون اجبار.</span><span class="l-en">Daily or manual GitHub check; "Download & install" with a progress bar. Silent when offline; never forced.</span></p></article>
+      <article class="feature glass tilt reveal" style="--d:.12s"><div class="f-icon"><svg><use href="#i-external"/></svg></div><h3><span class="l-fa">پخش‌کننده پیش‌فرض</span><span class="l-en">Default player</span></h3><p><span class="l-fa">راهنمای فارسی عملی: مدیریت فایل ← ضربه روی آهنگ ← پژواک ← «همیشه» + پاک کردن پیش‌فرض قبلی.</span><span class="l-en">A practical Persian guide: file manager → tap a song → Pezhvak → "Always", plus clearing a previous player's defaults.</span></p></article>
+      <article class="feature glass tilt reveal" style="--d:.18s"><div class="f-icon"><svg><use href="#i-eq"/></svg></div><h3><span class="l-fa">DJ هوشمند + اکولایزر</span><span class="l-en">Smart DJ + equalizer</span></h3><p><span class="l-fa">کراس‌فید ۰–۱۲ ثانیه، پخش تصادفی هوشمند، اکولایزر کامل با پیش‌تنظیم‌ها، بیس و فضاسازی.</span><span class="l-en">0–12 s crossfade, smart shuffle, full equalizer with presets, bass boost & virtualizer.</span></p></article>
+    </div>
+
+    <div class="stats-row">
+      <div class="stat glass reveal"><b data-count="20" data-suffix="+">۰</b><span><span class="l-fa">قابلیت جدی</span><span class="l-en">serious features</span></span></div>
+      <div class="stat glass reveal" style="--d:.06s"><b data-count="6">۰</b><span><span class="l-fa">تم آماده + سازنده</span><span class="l-en">preset themes + builder</span></span></div>
+      <div class="stat glass reveal" style="--d:.12s"><b data-count="3">۰</b><span><span class="l-fa">حالت نمایش متن</span><span class="l-en">lyrics display modes</span></span></div>
+      <div class="stat glass reveal" style="--d:.18s"><b data-count="0">۰</b><span><span class="l-fa">تبلیغ و ردیابی</span><span class="l-en">ads & trackers</span></span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== LYRICS SPOTLIGHT ==================== -->
+<section class="section" id="lyrics">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="eyebrow"><span class="l-fa">تازه در ۶٫۲٫۰</span><span class="l-en">New in 6.2.0</span></span>
+      <h2><span class="l-fa">متن آهنگ، <span class="grad-text">هرجا که خودت بخواهی</span></span><span class="l-en">Lyrics, <span class="grad-text">wherever you want them</span></span></h2>
+      <p><span class="l-fa">از تنظیمات یا با دکمه متن در صفحه پخش انتخاب کن: روی کاور، بخش جدا، یا خاموش. انتخابت ذخیره می‌شود و در پشتیبان هم می‌آید.</span><span class="l-en">Pick from Settings or the lyrics button on Now Playing: on the artwork, separate section, or off. Your choice persists and travels in backups.</span></p>
+    </div>
+    <div class="lyrics-modes">
+      <div class="ly-mode glass reveal">
+        <div class="ly-demo ly-demo-art"><div class="veil"></div><div class="lines"><i>شب که می‌رسد، صدا می‌ماند</i><i class="on">پژواکِ تو در جانِ من است</i><i>تا صبح با ما بخوان</i></div></div>
+        <h3><span class="l-fa">روی کاور</span><span class="l-en">On artwork</span></h3>
+        <p><span class="l-fa">خط فعلی بزرگ و درخشان روی کاور؛ اسکرول نرم و هم‌زمان، ضربه برای جابه‌جایی، کاور پشت گرادیان نرم پیدا می‌ماند.</span><span class="l-en">The current line large and bright over the cover; smooth synced scroll, tap-to-seek, artwork visible behind a soft gradient.</span></p>
+      </div>
+      <div class="ly-mode glass reveal" style="--d:.08s">
+        <div class="ly-demo ly-demo-sheet"><div class="lines"><i>شب که می‌رسد، صدا می‌ماند</i><i class="on">پژواکِ تو در جانِ من است</i><i>تا صبح با ما بخوان</i></div></div>
+        <h3><span class="l-fa">بخش جدا</span><span class="l-en">Separate section</span></h3>
+        <p><span class="l-fa">همان بخش کامل همیشگی: هایلایت karaoke، نمای تمام‌صفحه، ویرایش و زمان‌بندی دستی — دست‌نخورده.</span><span class="l-en">The same full sheet as always: karaoke highlighting, full-screen mode, editing and tap-sync — unchanged.</span></p>
+      </div>
+      <div class="ly-mode glass reveal" style="--d:.16s">
+        <div class="ly-demo ly-demo-off"><svg><use href="#i-eye-off"/></svg></div>
+        <h3><span class="l-fa">خاموش</span><span class="l-en">Off</span></h3>
+        <p><span class="l-fa">صفحه پخش خلوت و بدون متن؛ هر وقت خواستی با یک ضربه برگردان.</span><span class="l-en">A clean Now Playing with no lyrics; bring them back with one tap whenever you like.</span></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== GALLERY ==================== -->
+<section class="section" id="gallery">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="eyebrow"><span class="l-fa">گالری</span><span class="l-en">Gallery</span></span>
+      <h2><span class="l-fa">نگاهی به <span class="grad-text">داخل برنامه</span></span><span class="l-en">A look <span class="grad-text">inside the app</span></span></h2>
+      <p><span class="l-fa">بازسازی وفادار صفحه‌های واقعی پژواک — بکشید و ورق بزنید.</span><span class="l-en">Faithful recreations of Pezhvak's real screens — drag or flip through.</span></p>
+    </div>
+    <div class="gallery-wrap reveal">
+      <div class="gallery-track" id="galleryTrack">
+
+        <figure class="gallery-item">
+          <div class="phone"><div class="screen">
+            <div class="np-top"><span>در حال پخش</span><span class="np-icons"><svg><use href="#i-eq"/></svg><svg><use href="#i-queue"/></svg></span></div>
+            <div class="np-art"><div class="art-mark"><img src="assets/logo.svg" alt="" loading="lazy"></div></div>
+            <div class="np-title"><div><div class="t">بارانِ بهاری</div><div class="a">خواننده ناشناس</div></div><svg><use href="#i-heart"/></svg></div>
+            <div class="np-panel"><div class="np-wave" data-bars="38" data-played="20"></div><div class="np-times"><span>۱:۲۴</span><span>۳:۴۷</span></div>
+              <div class="np-controls"><svg><use href="#i-shuffle"/></svg><svg style="width:19px;height:19px"><use href="#i-prev"/></svg><span class="np-play"><svg><use href="#i-pause"/></svg></span><svg style="width:19px;height:19px"><use href="#i-next"/></svg><svg><use href="#i-repeat"/></svg></div>
+            </div>
+            <div class="np-bottom"><svg class="ly-btn"><use href="#i-lyrics"/></svg><svg><use href="#i-speed"/></svg><svg><use href="#i-clock"/></svg></div>
+          </div></div>
+          <figcaption><span class="l-fa">صفحه پخش</span><span class="l-en">Now Playing</span></figcaption>
+        </figure>
+
+        <figure class="gallery-item">
+          <div class="phone"><div class="screen">
+            <div class="np-top"><span>در حال پخش</span><span class="np-icons"><svg><use href="#i-queue"/></svg></span></div>
+            <div class="np-art"><div class="art-mark"><img src="assets/logo.svg" alt="" loading="lazy"></div>
+              <div class="np-lyrics" style="opacity:1"><span class="ly-hide"><svg><use href="#i-eye-off"/></svg></span><span class="ly">شب که می‌رسد، صدا می‌ماند</span><span class="ly active">پژواکِ تو در جانِ من است</span><span class="ly">تا صبح با ما بخوان</span></div>
+            </div>
+            <div class="np-title"><div><div class="t">بارانِ بهاری</div><div class="a">خواننده ناشناس</div></div><svg><use href="#i-heart"/></svg></div>
+            <div class="np-panel"><div class="np-wave" data-bars="38" data-played="24"></div>
+              <div class="np-controls"><svg><use href="#i-shuffle"/></svg><svg style="width:19px;height:19px"><use href="#i-prev"/></svg><span class="np-play"><svg><use href="#i-play"/></svg></span><svg style="width:19px;height:19px"><use href="#i-next"/></svg><svg><use href="#i-repeat"/></svg></div>
+            </div>
+          </div></div>
+          <figcaption><span class="l-fa">متن روی کاور — جدید</span><span class="l-en">On-artwork lyrics — new</span></figcaption>
+        </figure>
+
+        <figure class="gallery-item">
+          <div class="phone"><div class="mini" style="background:radial-gradient(80% 50% at 70% 10%, rgba(139,92,246,.35), transparent 60%), linear-gradient(#0b0c18,#07080f)">
+            <div class="np-top"><svg style="width:13px;height:13px"><use href="#i-eye-off"/></svg><span class="m-dim">متن هم‌زمان</span><span></span></div>
+            <div class="m-full-ly"><i>شب که می‌رسد، صدا می‌ماند</i><i class="on">پژواکِ تو در جانِ من است</i><i>تا صبح با ما بخوان</i></div>
+            <div class="np-controls" style="justify-content:center;gap:20px"><svg style="width:20px;height:20px"><use href="#i-prev"/></svg><span class="np-play"><svg><use href="#i-pause"/></svg></span><svg style="width:20px;height:20px"><use href="#i-next"/></svg></div>
+          </div></div>
+          <figcaption><span class="l-fa">متن تمام‌صفحه / صفحه قفل</span><span class="l-en">Full-screen / lock lyrics</span></figcaption>
+        </figure>
+
+        <figure class="gallery-item">
+          <div class="phone"><div class="mini">
+            <div class="m-title">کتابخانه</div>
+            <div class="m-chips"><span class="m-chip">همه</span><span class="m-chip">خواننده‌ها</span><span class="m-chip">آلبوم‌ها</span><span class="m-chip">پوشه‌ها</span></div>
+            <div class="m-row"><span class="m-cover" style="background:linear-gradient(135deg,#8B5CF6,#EC4899)"></span><div><div class="m-t">بارانِ بهاری</div><div class="m-a">خواننده ناشناس</div></div></div>
+            <div class="m-row"><span class="m-cover" style="background:linear-gradient(135deg,#38BDF8,#6366F1)"></span><div><div class="m-t">دریا و شب</div><div class="m-a">صدای موج</div></div></div>
+            <div class="m-row"><span class="m-cover" style="background:linear-gradient(135deg,#FB923C,#EC4899)"></span><div><div class="m-t">غروبِ شهر</div><div class="m-a">گروه پژواک</div></div></div>
+            <div class="m-row"><span class="m-cover" style="background:linear-gradient(135deg,#2DD4BF,#0EA5E9)"></span><div><div class="m-t">اقیانوس آرام</div><div class="m-a">خواننده ناشناس</div></div></div>
+            <div class="m-row"><span class="m-cover" style="background:linear-gradient(135deg,#E8B84B,#B8860B)"></span><div><div class="m-t">نیمه‌شب طلایی</div><div class="m-a">ماهور</div></div></div>
+            <div class="m-row" style="background:linear-gradient(120deg,rgba(139,92,246,.3),rgba(236,72,153,.3))"><span class="m-cover" style="background:rgba(255,255,255,.2);display:grid;place-items:center"><svg style="width:12px;height:12px;color:#fff"><use href="#i-play"/></svg></span><div><div class="m-t">در حال پخش: بارانِ بهاری</div><div class="m-a">۱:۲۴ / ۳:۴۷</div></div></div>
+          </div></div>
+          <figcaption><span class="l-fa">کتابخانه و مینی‌پلیر</span><span class="l-en">Library & mini player</span></figcaption>
+        </figure>
+
+        <figure class="gallery-item">
+          <div class="phone"><div class="mini">
+            <div class="m-title">تم‌ها</div>
+            <div class="m-grid">
+              <div class="m-theme" style="background:linear-gradient(135deg,#2A1266,#9D174D,#1E3A8A)"><b>پژواک</b></div>
+              <div class="m-theme" style="background:linear-gradient(135deg,#050505,#B8860B)"><b>نیمه‌شب طلایی</b></div>
+              <div class="m-theme" style="background:linear-gradient(135deg,#03121E,#0EA5E9)"><b>اقیانوس</b></div>
+              <div class="m-theme" style="background:linear-gradient(135deg,#170A10,#FB923C,#EC4899)"><b>غروب</b></div>
+              <div class="m-theme" style="background:linear-gradient(135deg,#F7F5FC,#ECE8F6);color:#17131F"><b>مینیمال روشن</b></div>
+              <div class="m-theme" style="background:linear-gradient(135deg,#040A08,#22FF88,#00E5FF)"><b>نئون سایبری</b></div>
+            </div>
+            <div class="m-row" style="justify-content:center;background:linear-gradient(120deg,#8B5CF6,#EC4899)"><div class="m-t" style="color:#fff">+ ساخت تم دلخواه من</div></div>
+          </div></div>
+          <figcaption><span class="l-fa">تم‌ها و سازنده تم</span><span class="l-en">Themes & builder</span></figcaption>
+        </figure>
+
+        <figure class="gallery-item">
+          <div class="phone"><div class="mini">
+            <div class="m-title">اکولایزر</div>
+            <div class="m-chips"><span class="m-chip">پاپ</span><span class="m-chip" style="background:linear-gradient(120deg,#8B5CF6,#EC4899);color:#fff">راک</span><span class="m-chip">کلاسیک</span><span class="m-chip">بیس</span></div>
+            <div class="m-eq-bar" data-eq="10"></div>
+            <div class="m-row"><div class="m-t">حذف صدای خواننده</div><span class="m-chip" style="margin-inline-start:auto;background:linear-gradient(120deg,#8B5CF6,#EC4899);color:#fff">روشن</span></div>
+            <div class="m-row"><div class="m-t">بیس قوی</div><span class="m-dim" style="margin-inline-start:auto">٪۷۰</span></div>
+            <div class="m-row"><div class="m-t">فضاسازی</div><span class="m-dim" style="margin-inline-start:auto">٪۳۵</span></div>
+          </div></div>
+          <figcaption><span class="l-fa">اکولایزر و کارائوکه</span><span class="l-en">Equalizer & karaoke</span></figcaption>
+        </figure>
+
+        <figure class="gallery-item">
+          <div class="phone"><div class="mini">
+            <div class="m-title">آمار شنیدن</div>
+            <div class="m-stat"><div><b>۴۲ ساعت</b><span class="m-dim">این ماه</span></div><div><b>۱٬۱۰۹</b><span class="m-dim">آهنگ</span></div></div>
+            <div class="m-chart" data-chart="14"></div>
+            <div class="m-row"><span class="m-cover" style="background:linear-gradient(135deg,#8B5CF6,#EC4899)"></span><div><div class="m-t">پرتکرارترین: بارانِ بهاری</div><div class="m-a">۸۷ بار</div></div></div>
+            <div class="m-row"><span class="m-cover" style="background:linear-gradient(135deg,#38BDF8,#6366F1)"></span><div><div class="m-t">خواننده برتر: ماهور</div><div class="m-a">۱۲ ساعت</div></div></div>
+          </div></div>
+          <figcaption><span class="l-fa">آمار و فهرست هوشمند</span><span class="l-en">Stats & smart playlists</span></figcaption>
+        </figure>
+
+      </div>
+      <div class="gallery-nav">
+        <button class="icon-btn" id="galPrev" aria-label="قبلی"><svg style="transform:scaleX(-1)"><use href="#i-chevron"/></svg></button>
+        <div class="gallery-dots" id="galDots"></div>
+        <button class="icon-btn" id="galNext" aria-label="بعدی"><svg><use href="#i-chevron"/></svg></button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== THEMES ==================== -->
+<section class="section" id="themes">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="eyebrow"><span class="l-fa">تم‌های آماده</span><span class="l-en">Preset themes</span></span>
+      <h2><span class="l-fa">شش حال‌وهوا، <span class="grad-text">یک برنامه</span></span><span class="l-en">Six moods, <span class="grad-text">one player</span></span></h2>
+      <p><span class="l-fa">هر تم همه‌چیز را عوض می‌کند: رنگ‌ها، شیشه، درخشش، پس‌زمینه و فونت. یا تم خودت را بساز.</span><span class="l-en">Each theme changes everything: colors, glass, glow, background and type. Or build your own.</span></p>
+    </div>
+    <div class="themes-grid">
+      <div class="theme-card glass reveal">
+        <div class="t-preview" style="background:radial-gradient(70% 80% at 20% 10%, rgba(56,189,248,.35), transparent 60%), linear-gradient(135deg,#2A1266,#5B21B6,#9D174D,#1E3A8A)"><div class="t-bar"><i style="background:#8B5CF6"></i><em></em><i style="background:#EC4899"></i></div></div>
+        <h3><span class="l-fa">پژواک</span><span class="l-en">Pezhvak</span></h3>
+        <p><span class="l-fa">شفق بنفش–صورتی–آبی؛ شیشه‌ای و درخشان.</span><span class="l-en">Purple–pink–blue aurora; glassy and glowing.</span></p>
+        <div class="t-dots"><i style="background:#8B5CF6"></i><i style="background:#EC4899"></i><i style="background:#38BDF8"></i><i style="background:#07080F"></i></div>
+      </div>
+      <div class="theme-card glass reveal" style="--d:.06s">
+        <div class="t-preview" style="background:radial-gradient(70% 80% at 80% 20%, rgba(232,184,75,.4), transparent 60%), linear-gradient(135deg,#050505,#1C1810)"><div class="t-bar"><i style="background:#E8B84B"></i><em></em><i style="background:#F5D78E"></i></div></div>
+        <h3><span class="l-fa">نیمه‌شب طلایی</span><span class="l-en">Golden Midnight</span></h3>
+        <p><span class="l-fa">مشکی عمیق با طلایی گرم و درخشش زیاد.</span><span class="l-en">Deep black with warm gold and strong glow.</span></p>
+        <div class="t-dots"><i style="background:#E8B84B"></i><i style="background:#B8860B"></i><i style="background:#F5D78E"></i><i style="background:#050505"></i></div>
+      </div>
+      <div class="theme-card glass reveal" style="--d:.12s">
+        <div class="t-preview" style="background:radial-gradient(70% 80% at 30% 20%, rgba(45,212,191,.35), transparent 60%), linear-gradient(135deg,#03121E,#0B3142)"><div class="t-bar"><i style="background:#2DD4BF"></i><em></em><i style="background:#0EA5E9"></i></div></div>
+        <h3><span class="l-fa">اقیانوس</span><span class="l-en">Ocean</span></h3>
+        <p><span class="l-fa">آبی عمیق و فیروزه‌ای؛ آرام و خنک.</span><span class="l-en">Deep blue and teal; calm and cool.</span></p>
+        <div class="t-dots"><i style="background:#2DD4BF"></i><i style="background:#0EA5E9"></i><i style="background:#6366F1"></i><i style="background:#03121E"></i></div>
+      </div>
+      <div class="theme-card glass reveal">
+        <div class="t-preview" style="background:radial-gradient(70% 80% at 70% 15%, rgba(251,146,60,.4), transparent 60%), linear-gradient(135deg,#170A10,#371A25)"><div class="t-bar"><i style="background:#FB923C"></i><em></em><i style="background:#EC4899"></i></div></div>
+        <h3><span class="l-fa">غروب</span><span class="l-en">Sunset</span></h3>
+        <p><span class="l-fa">نارنجی–صورتی گرم؛ حال‌وهوای غروب شهر.</span><span class="l-en">Warm orange–pink; a city-sunset mood.</span></p>
+        <div class="t-dots"><i style="background:#FB923C"></i><i style="background:#EC4899"></i><i style="background:#F43F5E"></i><i style="background:#170A10"></i></div>
+      </div>
+      <div class="theme-card glass reveal" style="--d:.06s">
+        <div class="t-preview" style="background:linear-gradient(135deg,#F7F5FC,#ECE8F6)"><div class="t-bar" style="background:rgba(23,19,31,.06)"><i style="background:#6D28D9"></i><em style="background:rgba(23,19,31,.15)"></em><i style="background:#DB2777"></i></div></div>
+        <h3><span class="l-fa">مینیمال روشن</span><span class="l-en">Minimal Light</span></h3>
+        <p><span class="l-fa">روشن و تمیز با لهجه بنفش–صورتی.</span><span class="l-en">Bright and clean with a violet–pink accent.</span></p>
+        <div class="t-dots"><i style="background:#6D28D9"></i><i style="background:#DB2777"></i><i style="background:#2563EB"></i><i style="background:#F7F5FC"></i></div>
+      </div>
+      <div class="theme-card glass reveal" style="--d:.12s">
+        <div class="t-preview" style="background:radial-gradient(70% 80% at 25% 20%, rgba(34,255,136,.3), transparent 60%), linear-gradient(135deg,#040A08,#0D211A)"><div class="t-bar"><i style="background:#22FF88"></i><em></em><i style="background:#00E5FF"></i></div></div>
+        <h3><span class="l-fa">نئون سایبری</span><span class="l-en">Cyber Neon</span></h3>
+        <p><span class="l-fa">سبز و آبی نئون با درخشش حداکثری.</span><span class="l-en">Neon green & cyan with maximum glow.</span></p>
+        <div class="t-dots"><i style="background:#22FF88"></i><i style="background:#00E5FF"></i><i style="background:#B026FF"></i><i style="background:#040A08"></i></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== WHAT'S NEW ==================== -->
+<section class="section" id="new">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="eyebrow"><span class="l-fa">تازه‌ها</span><span class="l-en">What's new</span></span>
+      <h2><span class="l-fa">در <span class="grad-text ver-text">۶٫۲٫۰</span> چه خبر است؟</span><span class="l-en">What's new in <span class="grad-text ver-text">6.2.0</span>?</span></h2>
+    </div>
+    <div class="timeline">
+      <div class="tl-item glass reveal">
+        <span class="tl-ver ver-text">۶٫۲٫۰</span>
+        <h3><span class="l-fa">متن آهنگ روی کاور — انتخابی</span><span class="l-en">Selectable on-artwork lyrics</span></h3>
+        <p><span class="l-fa">سه حالت «روی کاور / بخش جدا / خاموش» در تنظیمات و با دکمه متن در صفحه پخش. روی کاور: خط فعلی بزرگ و درخشان، اسکرول نرم هم‌زمان، ضربه برای جابه‌جایی، خاموش/روشن فوری با دکمه یا نگه‌داشتن انگشت؛ سازگار با تم، فونت، راست‌به‌چپ و متن انگلیسی؛ حریم خصوصی فهرست‌های خصوصی حفظ می‌شود و در پشتیبان هم ذخیره می‌شود.</span><span class="l-en">Three modes — On artwork / Separate section / Off — in Settings and via the lyrics button on Now Playing. On artwork: big bright current line, smooth synced scroll, tap-to-seek, instant toggle via button or long-press; respects themes, font size, RTL Persian and English lines; private playlists stay private, and the choice is included in backups.</span></p>
+      </div>
+      <div class="tl-item glass reveal" style="--d:.08s">
+        <span class="tl-ver ver-text">۶٫۲٫۰</span>
+        <h3><span class="l-fa">وب‌سایت رسمی پژواک</span><span class="l-en">The official Pezhvak website</span></h3>
+        <p><span class="l-fa">همین صفحه! دوزبانه (فارسی/انگلیسی)، با دانلود همیشه-جدیدترین نسخه از Releases و راهنمای نصب کامل.</span><span class="l-en">This very page! Bilingual (Persian/English), with an always-latest download straight from Releases and a full install guide.</span></p>
+      </div>
+      <div class="tl-item glass reveal" style="--d:.16s">
+        <span class="tl-ver old">v6.1.0</span>
+        <h3><span class="l-fa">پایه‌های نسخه ۶٫۱</span><span class="l-en">Foundations from 6.1</span></h3>
+        <p><span class="l-fa">۶ تم آماده + سازنده تم دلخواه، به‌روزرسانی داخل برنامه، متن آنلاین LRCLIB، حذف صدای خواننده، فهرست خصوصی، شنیدن دسته‌جمعی، موج صدا، زنگ‌ساز دقیق و متن روی صفحه قفل.</span><span class="l-en">6 preset themes + custom builder, in-app updates, LRCLIB online lyrics, vocal removal, private playlists, listen together, waveform seek, precision ringtone trimmer and lock-screen lyrics.</span></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== INSTALL ==================== -->
+<section class="section" id="install">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="eyebrow"><span class="l-fa">راهنمای نصب</span><span class="l-en">Install guide</span></span>
+      <h2><span class="l-fa">در <span class="grad-text">چهار قدم</span> نصب کن</span><span class="l-en">Installed in <span class="grad-text">four steps</span></span></h2>
+    </div>
+    <div class="steps">
+      <div class="step glass reveal"><div class="num"><span class="l-fa">۱</span><span class="l-en">1</span></div><h3><span class="l-fa">دانلود APK</span><span class="l-en">Download the APK</span></h3><p><span class="l-fa">دکمه دانلود را بزنید؛ همیشه جدیدترین نسخه از Releases گیت‌هاب می‌آید.</span><span class="l-en">Hit the download button; it always fetches the newest release from GitHub.</span></p></div>
+      <div class="step glass reveal" style="--d:.06s"><div class="num"><span class="l-fa">۲</span><span class="l-en">2</span></div><h3><span class="l-fa">اجازه نصب</span><span class="l-en">Allow install</span></h3><p><span class="l-fa">روی فایل بزنید؛ اگر لازم شد «نصب از منابع ناشناس» را برای مرورگر/مدیریت فایل مجاز کنید.</span><span class="l-en">Tap the file; if asked, allow "install from unknown sources" for your browser/file manager.</span></p></div>
+      <div class="step glass reveal" style="--d:.12s"><div class="num"><span class="l-fa">۳</span><span class="l-en">3</span></div><h3><span class="l-fa">نصب / به‌روزرسانی</span><span class="l-en">Install / update</span></h3><p><span class="l-fa">نصب کنید — روی نسخه قبلی به‌روزرسانی می‌شود و همه داده‌ها حفظ می‌شوند.</span><span class="l-en">Install — it updates over the previous version and keeps all your data.</span></p></div>
+      <div class="step glass reveal" style="--d:.18s"><div class="num"><span class="l-fa">۴</span><span class="l-en">4</span></div><h3><span class="l-fa">دسترسی صوتی</span><span class="l-en">Grant audio access</span></h3><p><span class="l-fa">در اولین اجرا فقط اجازه فایل‌های صوتی را بدهید — نه عکس‌ها، نه مخاطبین. تمام!</span><span class="l-en">On first launch grant audio-files access only — no photos, no contacts. Done!</span></p></div>
+    </div>
+    <p style="text-align:center;color:var(--dim);margin-top:26px;font-size:.92rem" class="reveal">
+      <span class="l-fa">از نسخه ۶٫۱ به بعد، خود برنامه نسخه‌های جدید را پیشنهاد می‌دهد و دانلود و نصب می‌کند.</span>
+      <span class="l-en">From 6.1 on, the app itself offers, downloads and installs new versions.</span>
+    </p>
+  </div>
+</section>
+
+<!-- ==================== FAQ ==================== -->
+<section class="section" id="faq">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="eyebrow"><span class="l-fa">پرسش‌های پرتکرار</span><span class="l-en">FAQ</span></span>
+      <h2><span class="l-fa">هرچه <span class="grad-text">باید بدانید</span></span><span class="l-en">Everything <span class="grad-text">you should know</span></span></h2>
+    </div>
+    <div class="faq">
+      <details class="glass reveal"><summary><span class="l-fa">پژواک رایگان است؟ تبلیغ دارد؟</span><span class="l-en">Is Pezhvak free? Any ads?</span></summary><div class="faq-body"><span class="l-fa">کاملاً رایگان و بدون هیچ تبلیغی. بدون حساب کاربری، بدون آنالیتیکس و بدون ردیابی؛ متن برنامه باز است و در گیت‌هاب می‌توانید آن را ببینید.</span><span class="l-en">Completely free with zero ads. No accounts, no analytics, no tracking; the source is open on GitHub for anyone to inspect.</span></div></details>
+      <details class="glass reveal"><summary><span class="l-fa">چه نسخه اندرویدی لازم است؟</span><span class="l-en">Which Android versions are supported?</span></summary><div class="faq-body"><span class="l-fa">اندروید ۷٫۰ (API 24) به بالا. روی گوشی‌های ضعیف هم روان است — با کتابخانه ۱۱۰۹ آهنگی روی Poco X3 Pro تست شده.</span><span class="l-en">Android 7.0 (API 24) and up. Smooth even on modest phones — tested with a 1,109-song library on a Poco X3 Pro.</span></div></details>
+      <details class="glass reveal"><summary><span class="l-fa">به‌روزرسانی داده‌هایم را پاک می‌کند؟</span><span class="l-en">Will updating wipe my data?</span></summary><div class="faq-body"><span class="l-fa">نه. نصب روی نسخه قبلی، فهرست‌ها، علاقه‌مندی‌ها، کاورها، متن‌ها، تم‌ها، تنظیمات و آمار را حفظ می‌کند. یک پشتیبان یک‌فایلی هم همیشه می‌توانید بگیرید.</span><span class="l-en">No. Installing over the previous version keeps playlists, favorites, covers, lyrics, themes, settings and stats. You can also take a one-file backup anytime.</span></div></details>
+      <details class="glass reveal"><summary><span class="l-fa">متن آهنگ‌ها از کجا می‌آید؟</span><span class="l-en">Where do lyrics come from?</span></summary><div class="faq-body"><span class="l-fa">اولویت با متن دستی شماست، بعد فایل .lrc کنار آهنگ و متن داخل فایل؛ اگر نبود، از LRCLIB رایگان گرفته می‌شود (فقط نام آهنگ و خواننده فرستاده می‌شود). دریافت آنلاین قابل خاموش کردن است.</span><span class="l-en">Your manual lyrics win first, then a sidecar .lrc file and embedded lyrics; if none exist, free LRCLIB is queried (only title + artist are sent). Online fetching can be turned off.</span></div></details>
+      <details class="glass reveal"><summary><span class="l-fa">«متن روی کاور» با حالت قبلی چه فرقی دارد؟</span><span class="l-en">How is "on artwork" different from the old lyrics view?</span></summary><div class="faq-body"><span class="l-fa">بخش جدا و نمای تمام‌صفحه قبلی دقیقاً همان‌طور کار می‌کنند. حالت جدید فقط یک انتخاب اضافه است: متن هم‌زمان روی خود کاور. با دکمه متن در صفحه پخش یا تنظیمات بین «روی کاور / بخش جدا / خاموش» جابه‌جا شوید؛ ژست‌های کاور (ورق زدن آهنگ) هم سر جایشان می‌مانند.</span><span class="l-en">The separate sheet and full-screen view work exactly as before. The new mode is just one more choice: synced lyrics over the cover itself. Switch between On artwork / Separate / Off via the lyrics button or Settings; artwork swipe gestures keep working.</span></div></details>
+      <details class="glass reveal"><summary><span class="l-fa">فهرست خصوصی واقعاً خصوصی است؟</span><span class="l-en">Are private playlists really private?</span></summary><div class="faq-body"><span class="l-fa">بله. آهنگ‌ها، کاور و تعداد پنهان می‌شوند؛ اعلان، صفحه قفل و ویجت فقط «آهنگ خصوصی» نشان می‌دهند؛ رمز درهم‌سازی‌شده و فقط روی گوشی می‌ماند و هرگز در پشتیبان ذخیره نمی‌شود.</span><span class="l-en">Yes. Songs, cover and count are hidden; notification, lock screen and widgets only say "private song"; the PIN is hashed, stays on the phone and is never included in backups.</span></div></details>
+      <details class="glass reveal"><summary><span class="l-fa">چرا در گوگل‌پلی نیست؟</span><span class="l-en">Why isn't it on Google Play?</span></summary><div class="faq-body"><span class="l-fa">پژواک مستقل است و مستقیم از Releases گیت‌هاب منتشر می‌شود تا سبک بماند و بدون محدودیت‌های استور، قابلیت‌هایی مثل زنگ‌ساز و به‌روزرسانی داخل برنامه داشته باشد. خود برنامه هم نسخه جدید را خبر می‌دهد.</span><span class="l-en">Pezhvak is independent and ships straight from GitHub Releases to stay light and keep features like the ringtone maker and in-app updates without store restrictions. The app notifies you of new versions itself.</span></div></details>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== FINAL CTA ==================== -->
+<section class="section" id="download">
+  <div class="container">
+    <div class="cta-panel glass reveal">
+      <img class="cta-logo" src="assets/logo.svg" alt="" loading="lazy" width="84" height="84">
+      <h2><span class="l-fa">موسیقی‌ات منتظر <span class="grad-text">پژواک</span> است</span><span class="l-en">Your music is waiting for <span class="grad-text">Pezhvak</span></span></h2>
+      <p><span class="l-fa">رایگان، سبک، فارسی — <b class="ver-text">۶٫۲٫۰</b> · <b class="size-text">≈ ۳٫۵ MB</b> · اندروید ۷+</span><span class="l-en">Free, light, Persian-first — <b class="ver-text">6.2.0</b> · <b class="size-text">≈ 3.5 MB</b> · Android 7+</span></p>
+      <div class="hero-ctas">
+        <a class="btn btn-primary btn-big dl-link" href="https://github.com/AnishtayiN/pezhvak/releases/latest">
+          <svg><use href="#i-download"/></svg>
+          <span class="l-fa">دانلود جدیدترین APK</span><span class="l-en">Download latest APK</span>
+        </a>
+        <a class="btn btn-ghost btn-big" href="https://github.com/AnishtayiN/pezhvak/releases" target="_blank" rel="noopener">
+          <span class="l-fa">همه نسخه‌ها</span><span class="l-en">All releases</span>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- ==================== FOOTER ==================== -->
+<footer>
+  <div class="container">
+    <div class="f-brand">
+      <img src="assets/logo.svg" alt="" loading="lazy" width="32" height="32">
+      <span class="l-fa">پژواک</span><span class="l-en">Pezhvak</span>
+    </div>
+    <p>
+      <span class="l-fa">ساخته‌شده با ❤️ برای موسیقی فارسی — بدون تبلیغ، بدون ردیابی.</span>
+      <span class="l-en">Made with ❤️ for Persian music — no ads, no tracking.</span>
+    </p>
+    <div class="f-links">
+      <a href="https://github.com/AnishtayiN/pezhvak" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://github.com/AnishtayiN/pezhvak/releases" target="_blank" rel="noopener"><span class="l-fa">نسخه‌ها</span><span class="l-en">Releases</span></a>
+      <a href="https://github.com/AnishtayiN/pezhvak/issues" target="_blank" rel="noopener"><span class="l-fa">گزارش مشکل</span><span class="l-en">Issues</span></a>
+    </div>
+  </div>
+</footer>
+
+<script src="assets/site.js" defer></script>
+</body>
+</html>
+
+

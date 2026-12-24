@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108" width="108" height="108">
+  <defs>
+    <linearGradient id="body" x1="6" y1="6" x2="102" y2="102" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#2A1266"/>
+      <stop offset="0.42" stop-color="#5B21B6"/>
+      <stop offset="0.74" stop-color="#9D174D"/>
+      <stop offset="1" stop-color="#1E3A8A"/>
+    </linearGradient>
+    <radialGradient id="glowA" cx="26" cy="20" r="72" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#38BDF8" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#38BDF8" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowB" cx="84" cy="88" r="66" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#EC4899" stop-opacity="0.4"/>
+      <stop offset="1" stop-color="#EC4899" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="sheen" x1="54" y1="6" x2="54" y2="58" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.14"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="rim" x1="6" y1="6" x2="102" y2="102" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#C4B5FD" stop-opacity="0.5"/>
+      <stop offset="0.5" stop-color="#F9A8D4" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#93C5FD" stop-opacity="0.5"/>
+    </linearGradient>
+    <radialGradient id="halo" cx="54" cy="55" r="34" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#A78BFA" stop-opacity="0.3"/>
+      <stop offset="1" stop-color="#A78BFA" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="bars" x1="54" y1="32" x2="54" y2="62" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#E9D5FF"/>
+    </linearGradient>
+  </defs>
+  <path id="sq" d="M26,6 L82,6 A20,20 0 0 1 102,26 L102,82 A20,20 0 0 1 82,102 L26,102 A20,20 0 0 1 6,82 L6,26 A20,20 0 0 1 26,6 Z" fill="url(#body)"/>
+  <use href="#sq" fill="url(#glowA)"/>
+  <use href="#sq" fill="url(#glowB)"/>
+  <path d="M26,6 L82,6 A20,20 0 0 1 102,26 L102,44 L6,58 L6,26 A20,20 0 0 1 26,6 Z" fill="url(#sheen)"/>
+  <use href="#sq" fill="none" stroke="url(#rim)" stroke-width="1.6"/>
+  <circle cx="54" cy="54" r="34" fill="url(#halo)"/>
+  <path d="M34,37 L34,51 M44,45 L44,55 M54,50 L54,57 M64,45 L64,55 M74,37 L74,51" stroke="#C4B5FD" stroke-opacity="0.25" stroke-width="9" stroke-linecap="round" fill="none"/>
+  <path d="M34,37 L34,51 M44,45 L44,55 M54,50 L54,57 M64,45 L64,55 M74,37 L74,51" stroke="url(#bars)" stroke-width="6" stroke-linecap="round" fill="none"/>
+  <circle cx="46" cy="69" r="5.6" fill="#EC4899" fill-opacity="0.35"/>
+  <circle cx="62" cy="69" r="5.6" fill="#38BDF8" fill-opacity="0.35"/>
+  <circle cx="54" cy="77" r="5.6" fill="#A78BFA" fill-opacity="0.35"/>
+  <circle cx="46" cy="69" r="3.2" fill="#F9A8D4"/>
+  <circle cx="62" cy="69" r="3.2" fill="#BAE6FD"/>
+  <circle cx="54" cy="77" r="3.2" fill="#DDD6FE"/>
+</svg>

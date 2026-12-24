@@ -37,6 +37,8 @@ object Prefs {
     const val LOCK_LYRICS_VIEW = "lock_lyrics_view"// full lock-screen lyrics view, default off
     const val WAVEFORM_SEEK = "waveform_seek"      // SoundCloud-style seek, default on
     const val SLOW_PRESET = "slow_preset"          // normal / slow_reverb / heavy / custom
+    // ---- v6.2 ----
+    const val LYRICS_POS = "lyrics_pos"            // artwork / section / off (Now Playing lyrics)
 }
 
 class SettingsStore(context: Context) {

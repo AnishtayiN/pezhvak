@@ -7,13 +7,15 @@
 **پخش‌کننده موسیقی فارسی اندروید — سبک، شیشه‌ای، خفن**
 **The Persian Android music player — light, glassy, gorgeous**
 
+### 🌐 [pezhvak.anishtayin.loc.cc](https://pezhvak.anishtayin.loc.cc) — وب‌سایت رسمی · Official website
+
 [فارسی](#fa) · [English](#en)
 
 <br/>
 
-[![Release](https://img.shields.io/badge/Release-v6.1.0-8B5CF6?style=for-the-badge&logo=android&logoColor=white&labelColor=07080F)](https://github.com/AnishtayiN/pezhvak/releases/latest)
+[![Release](https://img.shields.io/badge/Release-v6.2.0-8B5CF6?style=for-the-badge&logo=android&logoColor=white&labelColor=07080F)](https://github.com/AnishtayiN/pezhvak/releases/latest)
 [![Android](https://img.shields.io/badge/Android-3DDC84?style=for-the-badge&logo=android&logoColor=white&labelColor=07080F)](https://github.com/AnishtayiN/pezhvak/releases/latest)
-[![APK](https://img.shields.io/badge/APK-3.4%20MB-EC4899?style=for-the-badge&logo=files&logoColor=white&labelColor=07080F)](https://github.com/AnishtayiN/pezhvak/releases/latest)
+[![APK](https://img.shields.io/badge/APK-3.5%20MB-EC4899?style=for-the-badge&logo=files&logoColor=white&labelColor=07080F)](https://github.com/AnishtayiN/pezhvak/releases/latest)
 [![Persian RTL](https://img.shields.io/badge/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-RTL-38BDF8?style=for-the-badge&labelColor=07080F)](https://github.com/AnishtayiN/pezhvak#fa)
 
 </div>
@@ -44,6 +46,7 @@
 | 🌈 | **رنگ پویا از کاور** | رنگ هر آهنگ از کاورش استخراج می‌شود و پلیر، مینی‌پلیر و دکمه‌ها را هم‌رنگ می‌کند — قابل خاموش کردن در هر تم |
 | 🖼️ | **کاور دلخواه هر آهنگ** | انتخاب عکس، برش مربع با بزرگ‌نمایی و جابه‌جایی؛ نمایش در همه‌جا حتی اعلان، صفحه قفل و ویجت؛ کاور فهرست‌ها هم قابل تغییر است |
 | 🎤 | **متن آهنگ karaoke + آنلاین** | دریافت خودکار متن هم‌زمان و ساده از LRCLIB (رایگان)، نشان «متن آنلاین»، ذخیره و کش روی دستگاه، هایلایت هم‌زمان خطوط، ضربه برای رفتن به همان لحظه، ویرایش و زمان‌بندی دستی؛ متن دستی همیشه اولویت دارد |
+| 🖼️ | **متن روی کاور — انتخابی (جدید)** | جای نمایش متن در صفحه پخش را خودتان انتخاب کنید: «روی کاور» (متن هم‌زمان روی کاور با خط درخشان، اسکرول نرم، ضربه برای جابه‌جایی و خاموش/روشن فوری با دکمه یا نگه‌داشتن انگشت)، «بخش جدا» (همان بخش کامل همیشگی با نمای تمام‌صفحه) یا «خاموش». از تنظیمات و دکمه متن در صفحه پخش در دسترس؛ ماندگار و در پشتیبان‌گیری؛ سازگار با تم، فونت، فارسی/انگلیسی و حریم خصوصی |
 | 🔒 | **فهرست‌های خصوصی** | قفل هر فهرست با اثر انگشت/چهره یا رمز عددی فارسی؛ آهنگ‌ها، کاور و تعداد پنهان؛ قفل دوباره پس از ۲ دقیقه یا خروج از برنامه؛ «قفل همه»؛ اعلان و صفحه قفل برای آهنگ خصوصی فقط «آهنگ خصوصی» نشان می‌دهند؛ رمز هرگز در پشتیبان نمی‌رود |
 | 👥 | **شنیدن دسته‌جمعی** | رایگان روی وای‌فای مشترک: میزبان کد + QR می‌دهد، مهمان‌ها بدون اینترنت و سرور وصل می‌شوند؛ کنترل با میزبان، هم‌گامی زیر ۰٫۳ ثانیه با هم‌گام‌سازی دوباره، پخش از کتابخانه مهمان یا زنده از میزبان، اتصال دوباره خودکار؛ آهنگ‌های خصوصی هرگز به اشتراک نمی‌روند |
 | 🌊 | **موج صدا برای جابه‌جایی** | موج واقعی آهنگ به سبک ساندکلاد؛ بخش پخش‌شده با گرادیان درخشان، ضربه/کشیدن با حباب زمان، محاسبه در پس‌زمینه و کش، راست‌به‌چپ، قابل خاموش کردن |
@@ -69,7 +72,7 @@
 
 <div align="center">
 
-### [⬇️ دانلود پژواک ۶٫۱٫۰ (pezhvak-v6.1.0.apk)](https://github.com/AnishtayiN/pezhvak/releases/download/v6.1.0/pezhvak-v6.1.0.apk)
+### [⬇️ دانلود پژواک ۶٫۲٫۰ (pezhvak-v6.2.0.apk)](https://github.com/AnishtayiN/pezhvak/releases/download/v6.2.0/pezhvak-v6.2.0.apk)
 
 [همه نسخه‌ها در Releases](https://github.com/AnishtayiN/pezhvak/releases)
 
@@ -125,6 +128,7 @@
 | 🌈 | **Dynamic artwork colors** | Each song's colors tint the player, mini player, progress and buttons — can be disabled per theme |
 | 🖼️ | **Custom cover per song** | Pick a photo, square-crop with zoom & drag; shown everywhere — lists, notification, lock screen, widgets; playlist covers too |
 | 🎤 | **Karaoke + online lyrics** | Automatic synced & plain lyrics from free LRCLIB, "online lyrics" badge, cached on device, synced line highlighting, tap a line to seek, paste/edit lyrics and tap-sync timing; manual lyrics always win |
+| 🖼️ | **On-artwork lyrics — selectable (new)** | Choose where lyrics appear on Now Playing: "On artwork" (synced lyrics over the cover with a glowing current line, smooth auto-scroll, tap-to-seek and an instant toggle via button or long-press), "Separate section" (the same full sheet with full-screen mode) or "Off". Available in Settings and via the lyrics button; persists, included in backups; respects themes, font size, Persian/English direction and privacy |
 | 🔒 | **Private playlists** | Lock any playlist with biometrics or a Persian PIN flow; songs, cover and count hidden; re-locks after 2 minutes or on background; lock-all; notification/lock screen show only "private song"; the PIN is hashed, device-only, never backed up |
 | 👥 | **Listen together** | Free on shared Wi-Fi: host shares a code + QR, guests join with no server and no internet; host controls, sync under ~300 ms with re-sync, guests play from their own library or stream live from the host, auto-reconnect; private songs are never shared |
 | 🌊 | **Waveform seek** | Real decoded waveform, SoundCloud-style; played part in a glowing gradient, tap/drag with a time bubble, background computation + cache, RTL, toggleable |
@@ -150,7 +154,7 @@
 
 <div align="center">
 
-### [⬇️ Download Pezhvak 6.1.0 (pezhvak-v6.1.0.apk)](https://github.com/AnishtayiN/pezhvak/releases/download/v6.1.0/pezhvak-v6.1.0.apk)
+### [⬇️ Download Pezhvak 6.2.0 (pezhvak-v6.2.0.apk)](https://github.com/AnishtayiN/pezhvak/releases/download/v6.2.0/pezhvak-v6.2.0.apk)
 
 [All releases](https://github.com/AnishtayiN/pezhvak/releases)
 

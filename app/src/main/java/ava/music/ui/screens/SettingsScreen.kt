@@ -232,6 +232,19 @@ fun SettingsScreen(
                     "از صفحه متن آهنگ باز می‌شود؛ روی MIUI ممکن است اجازه «نمایش پنجره در پس‌زمینه» لازم باشد",
                     vm.settings.extraBool(Prefs.LOCK_LYRICS_VIEW, false),
                 ) { vm.settings.setExtra(Prefs.LOCK_LYRICS_VIEW, if (it) "1" else "0") }
+                Spacer(Modifier.height(6.dp))
+                Text("جای نمایش متن در صفحه پخش", style = MaterialTheme.typography.titleSmall)
+                val lyricsPos = ava.music.data.LyricsPosition.fromKey(extrasMap[Prefs.LYRICS_POS])
+                ava.music.data.LyricsPosition.entries.forEach { pos ->
+                    RadioRow(pos.labelFa, lyricsPos == pos) {
+                        vm.settings.setExtra(Prefs.LYRICS_POS, pos.key)
+                    }
+                }
+                Text(
+                    lyricsPos.hintFa,
+                    style = MaterialTheme.typography.bodySmall, color = extras.textDim,
+                    modifier = Modifier.padding(horizontal = 16.dp),
+                )
             }
         }
         Spacer(Modifier.height(12.dp))
