@@ -54,6 +54,17 @@ class LibraryStore(context: Context) {
         persistPlaylists()
     }
 
+    /** Lock/unlock a private playlist (the PIN itself lives in LockStore, never here). */
+    fun setLocked(id: Long, locked: Boolean) {
+        _playlists.update { list -> list.map { if (it.id == id) it.copy(locked = locked) else it } }
+        persistPlaylists()
+    }
+
+    fun lockAll() {
+        _playlists.update { list -> list.map { it.copy(locked = true) } }
+        persistPlaylists()
+    }
+
     /** Returns false if the song is already in the playlist. */
     fun addToPlaylist(id: Long, songId: Long): Boolean {
         val current = _playlists.value.find { it.id == id } ?: return false

@@ -12,8 +12,8 @@ android {
         applicationId = "ava.music"
         minSdk = 24
         targetSdk = 34
-        versionCode = 6
-        versionName = "6.0.0"
+        versionCode = 7
+        versionName = "6.1.0"
         resourceConfigurations += listOf("fa")
     }
 
@@ -57,6 +57,7 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
     }
     packaging {
         resources.excludes += listOf(
@@ -94,6 +95,8 @@ dependencies {
     implementation("androidx.media3:media3-session:1.4.1")
     implementation("io.coil-kt:coil-compose:2.7.0")
     implementation("androidx.palette:palette-ktx:1.0.0")
+    implementation("androidx.biometric:biometric:1.1.0")
+    implementation("com.google.zxing:core:3.5.3")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1")
     testImplementation("junit:junit:4.13.2")
 }

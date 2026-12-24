@@ -82,6 +82,17 @@ class MusicRepository(private val context: Context) {
         }
     }.flowOn(Dispatchers.IO)
 
+    /** File path of one song (for sidecar lyrics in the service). Empty when unknown. */
+    fun pathOf(songId: Long): String = runCatching {
+        context.contentResolver.query(
+            MediaStore.Audio.Media.EXTERNAL_CONTENT_URI,
+            arrayOf(MediaStore.Audio.Media.DATA),
+            "${MediaStore.Audio.Media._ID} = ?",
+            arrayOf(songId.toString()),
+            null,
+        )?.use { if (it.moveToFirst()) it.getString(0) ?: "" else "" } ?: ""
+    }.getOrDefault("")
+
     companion object {
         private const val BATCH_SIZE = 80
     }

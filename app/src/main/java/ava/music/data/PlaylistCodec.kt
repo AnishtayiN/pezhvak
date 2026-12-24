@@ -5,11 +5,14 @@ data class Playlist(
     val name: String,
     val songIds: List<Long>,
     val createdAt: Long,
+    /** Private playlist: hidden behind biometric/PIN lock (v6.1). */
+    val locked: Boolean = false,
 )
 
 /**
  * Tiny line-based codec (no reflection, no JSON dependency):
- * one playlist per line: id \t name \t createdAt \t comma-separated song ids.
+ * one playlist per line: id \t name \t createdAt \t comma-separated song ids
+ * [\t locked flag]. Older 4-field lines (v6.0 backups) decode unchanged.
  * Names are sanitized to never contain tabs/newlines. Fully JVM-testable.
  */
 object PlaylistCodec {
@@ -19,7 +22,7 @@ object PlaylistCodec {
 
     fun encode(playlists: List<Playlist>): String =
         playlists.joinToString("\n") { p ->
-            "${p.id}\t${sanitizeName(p.name)}\t${p.createdAt}\t${p.songIds.joinToString(",")}"
+            "${p.id}\t${sanitizeName(p.name)}\t${p.createdAt}\t${p.songIds.joinToString(",")}\t${if (p.locked) 1 else 0}"
         }
 
     fun decode(raw: String?): List<Playlist> {
@@ -29,7 +32,7 @@ object PlaylistCodec {
                 val parts = line.split('\t')
                 if (parts.size < 4) return@runCatching null
                 val ids = parts[3].split(',').mapNotNull { it.toLongOrNull() }
-                Playlist(parts[0].toLong(), parts[1], ids, parts[2].toLong())
+                Playlist(parts[0].toLong(), parts[1], ids, parts[2].toLong(), parts.getOrNull(4) == "1")
             }.getOrNull()
         }.toList()
     }

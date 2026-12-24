@@ -71,7 +71,10 @@ fun PlaylistDetailScreen(
 
     val isFav = playlistKey == "fav"
     val playlist = if (isFav) null else playlists.find { it.id.toString() == playlistKey }
+    val unlocked by vm.lock.unlocked.collectAsStateWithLifecycle()
+    val gated = playlist != null && playlist.locked && !unlocked
     val list: List<Song> = when {
+        gated -> emptyList()
         isFav -> songs.filter { it.id in favorites }
         playlist != null -> vm.songsOf(playlist)
         else -> emptyList()
@@ -93,7 +96,7 @@ fun PlaylistDetailScreen(
             Column(Modifier.weight(1f)) {
                 Text(title, style = MaterialTheme.typography.headlineSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(
-                    "${Format.count(list.size)} آهنگ",
+                    if (gated) "خصوصی — قفل" else "${Format.count(list.size)} آهنگ",
                     style = MaterialTheme.typography.bodySmall, color = extras.textDim,
                 )
             }
@@ -121,6 +124,14 @@ fun PlaylistDetailScreen(
                     }
                 }
             }
+        }
+        if (gated) {
+            ava.music.ui.components.LockGate(
+                vm = vm,
+                activity = context as androidx.fragment.app.FragmentActivity,
+                onUnlocked = {},
+            )
+            return@Column
         }
         // Custom playlist cover banner (or collage of the first songs)
         if (!isFav && playlist != null) {

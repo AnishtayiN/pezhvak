@@ -56,19 +56,28 @@ fun Modifier.pressScale(interactionSource: MutableInteractionSource): Modifier =
     }
 }
 
+/**
+ * Mirrors a direction icon for the RTL Persian UI: «بعدی» points LEFT,
+ * «قبلی» points RIGHT (the app is always RTL).
+ */
+fun Modifier.rtlMirror(): Modifier = this.scale(scaleX = -1f, scaleY = 1f)
+
 @Composable
 fun GlassCard(
     modifier: Modifier = Modifier,
     corner: Dp = 24.dp,
     strong: Boolean = false,
     glowBorder: Brush? = null,
+    background: Brush? = null,
     content: @Composable () -> Unit,
 ) {
     val extras = LocalAvaExtras.current
+    val radius = corner * extras.cornerScale
     Box(
         modifier
-            .clip(RoundedCornerShape(corner))
+            .clip(RoundedCornerShape(radius))
             .background(if (strong) extras.glassStrong else extras.glass)
+            .then(if (background != null) Modifier.background(background) else Modifier)
             .then(
                 // Frosted depth: a faint top-light sheen on strong glass (dark theme).
                 if (strong && extras.isDark) Modifier.background(
@@ -76,8 +85,8 @@ fun GlassCard(
                 ) else Modifier
             )
             .then(
-                if (glowBorder != null) Modifier.border(1.4.dp, glowBorder, RoundedCornerShape(corner))
-                else Modifier.border(1.dp, extras.border, RoundedCornerShape(corner))
+                if (glowBorder != null) Modifier.border(1.4.dp, glowBorder, RoundedCornerShape(radius))
+                else Modifier.border(1.dp, extras.border, RoundedCornerShape(radius))
             )
     ) { content() }
 }

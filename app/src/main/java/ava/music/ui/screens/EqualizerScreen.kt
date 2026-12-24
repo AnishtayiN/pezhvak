@@ -18,6 +18,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Equalizer
 import androidx.compose.material.icons.rounded.GraphicEq
+import androidx.compose.material.icons.rounded.MicOff
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -189,6 +190,46 @@ fun EqualizerScreen(vm: AppViewModel, bottomPadding: Dp, onBack: () -> Unit) {
                     AudioEffects.apply(settings)
                 },
             )
+        }
+        Spacer(Modifier.height(12.dp))
+        // ---- Real-time vocal removal (center cut, offline DSP) ----
+        GlassCard(Modifier.fillMaxWidth(), corner = 20.dp) {
+            Column(Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Rounded.MicOff, null, Modifier.padding(end = 8.dp), tint = MaterialTheme.colorScheme.primary)
+                    Column(Modifier.weight(1f)) {
+                        Text("حذف صدای خواننده", style = MaterialTheme.typography.titleSmall)
+                        Text(
+                            "پردازش زنده و آفلاین؛ صدای وسط (خواننده) کم می‌شود و بیس حفظ می‌شود. خروجی حالت مونو پیدا می‌کند و روی فایل‌های مونو اثری ندارد.",
+                            style = MaterialTheme.typography.bodySmall, color = extras.textDim,
+                        )
+                    }
+                    Switch(
+                        checked = settings.extraBool(Prefs.VOCAL_CUT, false),
+                        onCheckedChange = { vm.setVocalCut(it) },
+                        colors = SwitchDefaults.colors(checkedTrackColor = MaterialTheme.colorScheme.primary),
+                    )
+                }
+                if (settings.extraBool(Prefs.VOCAL_CUT, false)) {
+                    val strength = settings.extraInt(Prefs.VOCAL_STRENGTH, 85)
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text("شدت حذف", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+                        Text(Format.persianDigits("$strength٪"), style = MaterialTheme.typography.labelMedium, color = extras.textDim)
+                    }
+                    Slider(
+                        value = strength.toFloat(),
+                        onValueChange = { vm.setVocalStrength(it.toInt()) },
+                        valueRange = 0f..100f,
+                        colors = SliderDefaults.colors(thumbColor = MaterialTheme.colorScheme.primary),
+                    )
+                    val song = vm.currentSong
+                    if (song != null) {
+                        androidx.compose.material3.TextButton(onClick = { vm.saveKaraokeCopy(song) }) {
+                            Text("ذخیره نسخه کارائوکه در Music/Pezhvak", color = MaterialTheme.colorScheme.primary)
+                        }
+                    }
+                }
+            }
         }
         Spacer(Modifier.height(bottomPadding + 16.dp))
     }

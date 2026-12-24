@@ -25,6 +25,18 @@ object Prefs {
     const val VIS_STYLE = "vis_style"          // 0 bars / 1 wave / 2 circle
     const val SHAKE = "shake_shuffle"
     const val BT_AUTO = "bt_auto_start"
+    // ---- v6.1 ----
+    const val UPDATE_CHECK = "update_check"        // auto update check, default on
+    const val UPDATE_LAST = "update_last_check"    // epoch ms of last successful check
+    const val UPDATE_SKIP = "update_skip_version"  // "don't show this version"
+    const val THEME_ID = "theme_id"                // preset id or custom theme id
+    const val VOCAL_CUT = "vocal_cut"              // real-time center-cut karaoke
+    const val VOCAL_STRENGTH = "vocal_strength"    // 0..100
+    const val LYRICS_ONLINE = "lyrics_online"      // auto LRCLIB fetch, default on
+    const val LYRIC_NOTIF = "lyric_notif"          // current line in notification, default on
+    const val LOCK_LYRICS_VIEW = "lock_lyrics_view"// full lock-screen lyrics view, default off
+    const val WAVEFORM_SEEK = "waveform_seek"      // SoundCloud-style seek, default on
+    const val SLOW_PRESET = "slow_preset"          // normal / slow_reverb / heavy / custom
 }
 
 class SettingsStore(context: Context) {

@@ -44,7 +44,7 @@ fun AmbientGlow(playing: Boolean, modifier: Modifier = Modifier) {
     Canvas(modifier) {
         val w = size.width
         val h = size.height
-        val baseAlpha = (if (dark) 0.16f else 0.10f) * energy
+        val baseAlpha = (if (dark) 0.16f else 0.10f) * energy * (0.35f + extras.glow)
         val r = w * 0.95f
 
         fun blob(cx: Float, cy: Float, color: Color, alpha: Float) {

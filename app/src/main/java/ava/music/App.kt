@@ -3,11 +3,13 @@ package ava.music
 import android.app.Application
 import ava.music.data.CoverStore
 import ava.music.data.LibraryStore
+import ava.music.data.LockStore
 import ava.music.data.LyricsStore
 import ava.music.data.MusicRepository
 import ava.music.data.SettingsStore
 import ava.music.data.StatsStore
 import ava.music.data.TagStore
+import ava.music.data.ThemeStore
 import ava.music.playback.PlayerConnection
 import ava.music.util.CrashReporter
 import coil.ImageLoader
@@ -33,6 +35,10 @@ class App : Application(), ImageLoaderFactory {
         private set
     lateinit var tagStore: TagStore
         private set
+    lateinit var themeStore: ThemeStore
+        private set
+    lateinit var lockStore: LockStore
+        private set
 
     override fun onCreate() {
         super.onCreate()
@@ -45,6 +51,8 @@ class App : Application(), ImageLoaderFactory {
         lyricsStore = LyricsStore(this)
         statsStore = StatsStore(this)
         tagStore = TagStore(this)
+        themeStore = ThemeStore(this)
+        lockStore = LockStore(this)
     }
 
     /**

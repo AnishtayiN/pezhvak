@@ -13,7 +13,12 @@ import androidx.media3.exoplayer.ExoPlayer
  * stays bound to the main player, so notification/lock-screen/queue logic
  * is untouched. Any manual action cancels the fade instantly.
  */
-class CrossfadeEngine(private val context: Context, private val main: ExoPlayer) {
+@androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
+class CrossfadeEngine(
+    private val context: Context,
+    private val main: ExoPlayer,
+    private val renderersFactory: androidx.media3.exoplayer.RenderersFactory? = null,
+) {
 
     var fadeSec: Int = 0
     private var secondary: ExoPlayer? = null
@@ -48,7 +53,9 @@ class CrossfadeEngine(private val context: Context, private val main: ExoPlayer)
         if (nextIndex == androidx.media3.common.C.INDEX_UNSET) return
         val next = main.getMediaItemAt(nextIndex)
         fading = true
-        val sec = ExoPlayer.Builder(context).build()
+        val builder = ExoPlayer.Builder(context)
+        renderersFactory?.let { builder.setRenderersFactory(it) }
+        val sec = builder.build()
         secondary = sec
         sec.volume = 0f
         sec.setMediaItem(next)

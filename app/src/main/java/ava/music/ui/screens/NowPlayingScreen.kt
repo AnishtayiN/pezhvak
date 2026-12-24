@@ -91,6 +91,7 @@ import ava.music.ui.components.GlassCard
 import ava.music.ui.components.GlowingWaveform
 import ava.music.ui.components.SongArtwork
 import ava.music.ui.components.pressScale
+import ava.music.ui.components.rtlMirror
 import ava.music.ui.theme.LocalAvaExtras
 import ava.music.util.Format
 import coil.compose.AsyncImage
@@ -121,6 +122,9 @@ fun NowPlayingScreen(
     val coverRev by vm.coverRev.collectAsStateWithLifecycle()
     val visStyle = vm.settings.extraInt(ava.music.data.Prefs.VIS_STYLE, 0)
     val speed = vm.settings.extraFloat(ava.music.data.Prefs.SPEED, 1f)
+    val pitch = vm.settings.extraFloat(ava.music.data.Prefs.PITCH, 1f)
+    val waveform by vm.waveform.collectAsStateWithLifecycle()
+    val waveformOn = vm.settings.extraBool(ava.music.data.Prefs.WAVEFORM_SEEK, true)
     val extras = LocalAvaExtras.current
     val context = LocalContext.current
     val song = vm.currentSong
@@ -345,7 +349,8 @@ fun NowPlayingScreen(
             GlowingWaveform(
                 playing = ui.isPlaying,
                 modifier = Modifier.fillMaxWidth().height(42.dp),
-                colorA = glowA, colorB = glowB,
+                colorA = if (extras.visCover) glowA else extras.gradientColors[0],
+                colorB = if (extras.visCover) glowB else extras.gradientColors[1],
                 style = visStyle,
             )
             Spacer(Modifier.height(8.dp))
@@ -353,14 +358,27 @@ fun NowPlayingScreen(
             // --- Premium glass control panel ---
             GlassCard(Modifier.fillMaxWidth(), corner = 28.dp, strong = true) {
                 Column(Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
-                    SeekBar(
-                        positionMs = ui.positionMs,
-                        durationMs = ui.durationMs,
-                        enabled = ui.hasItems,
-                        glow = glowA,
-                        glowB = glowB,
-                        onSeek = { vm.seekTo(it) },
-                    )
+                    val peaks = waveform
+                    if (waveformOn && peaks != null && ui.durationMs > 0) {
+                        ava.music.ui.components.WaveformSeekBar(
+                            peaks = peaks,
+                            positionMs = ui.positionMs,
+                            durationMs = ui.durationMs,
+                            enabled = ui.hasItems,
+                            glow = glowA,
+                            glowB = glowB,
+                            onSeek = { vm.seekTo(it) },
+                        )
+                    } else {
+                        SeekBar(
+                            positionMs = ui.positionMs,
+                            durationMs = ui.durationMs,
+                            enabled = ui.hasItems,
+                            glow = glowA,
+                            glowB = glowB,
+                            onSeek = { vm.seekTo(it) },
+                        )
+                    }
                     Spacer(Modifier.height(6.dp))
                     ControlsRow(vm, ui.isPlaying, ui.shuffle, ui.repeatMode, glowA, glowB)
                 }
@@ -450,7 +468,26 @@ fun NowPlayingScreen(
             dismissText = "بستن",
         ) {
             Column {
-                val pitch = vm.settings.extraFloat(ava.music.data.Prefs.PITCH, 1f)
+                Text("پیش‌تنظیم‌ها", style = MaterialTheme.typography.titleSmall)
+                Spacer(Modifier.height(6.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    ava.music.ui.AppViewModel.SlowPresets.ALL.keys.forEach { key ->
+                        val active = ava.music.ui.AppViewModel.SlowPresets.activeKey(speed, pitch) == key
+                        GlassCard(
+                            Modifier.clip(RoundedCornerShape(13.dp)).clickable { vm.applySlowPreset(key) },
+                            corner = 13.dp,
+                            glowBorder = if (active) Brush.linearGradient(listOf(glowA, glowB)) else null,
+                        ) {
+                            Text(
+                                ava.music.ui.AppViewModel.SlowPresets.labelFa(key),
+                                style = MaterialTheme.typography.labelMedium,
+                                color = if (active) glowA else MaterialTheme.colorScheme.onSurface,
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                            )
+                        }
+                    }
+                }
+                Spacer(Modifier.height(10.dp))
                 Text(
                     "سرعت: ${Format.persianDigits(String.format(java.util.Locale.US, "%.2f", speed))}× (بدون تغییر کوک)",
                     style = MaterialTheme.typography.bodyMedium,
@@ -592,7 +629,7 @@ private fun ControlsRow(vm: AppViewModel, playing: Boolean, shuffle: Boolean, re
             )
         }
         IconButton(onClick = { vm.previous() }, modifier = Modifier.size(52.dp)) {
-            Icon(Icons.Rounded.SkipPrevious, "قبلی", Modifier.size(36.dp))
+            Icon(Icons.Rounded.SkipPrevious, "قبلی", Modifier.size(36.dp).rtlMirror())
         }
         Box(
             Modifier
@@ -612,7 +649,7 @@ private fun ControlsRow(vm: AppViewModel, playing: Boolean, shuffle: Boolean, re
             )
         }
         IconButton(onClick = { vm.next() }, modifier = Modifier.size(52.dp)) {
-            Icon(Icons.Rounded.SkipNext, "بعدی", Modifier.size(36.dp))
+            Icon(Icons.Rounded.SkipNext, "بعدی", Modifier.size(36.dp).rtlMirror())
         }
         IconButton(onClick = { vm.cycleRepeat() }) {
             Icon(

@@ -69,6 +69,9 @@ fun MiniPlayer(
         glowBorder = Brush.linearGradient(
             listOf(artColors.primary.copy(alpha = 0.55f), artColors.secondary.copy(alpha = 0.25f))
         ),
+        background = if (extras.miniStyle == 1) Brush.linearGradient(
+            listOf(artColors.primary.copy(alpha = 0.30f), artColors.secondary.copy(alpha = 0.18f))
+        ) else null,
     ) {
         Column {
             Row(
@@ -111,7 +114,7 @@ fun MiniPlayer(
                     )
                 }
                 IconButton(onClick = onNext, modifier = Modifier.size(38.dp)) {
-                    Icon(Icons.Rounded.SkipNext, "بعدی", Modifier.size(24.dp), tint = extras.textDim)
+                    Icon(Icons.Rounded.SkipNext, "بعدی", Modifier.size(24.dp).rtlMirror(), tint = extras.textDim)
                 }
             }
             // Thin animated progress line tinted by the artwork

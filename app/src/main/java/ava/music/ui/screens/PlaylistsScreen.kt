@@ -26,6 +26,8 @@ import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.HideImage
 import androidx.compose.material.icons.rounded.Image
+import androidx.compose.material.icons.rounded.Lock
+import androidx.compose.material.icons.rounded.LockOpen
 import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -75,6 +77,12 @@ fun PlaylistsScreen(vm: AppViewModel, bottomPadding: Dp, onOpen: (String) -> Uni
     var showCreate by remember { mutableStateOf(false) }
     var renameTarget by remember { mutableStateOf<Playlist?>(null) }
     var deleteTarget by remember { mutableStateOf<Playlist?>(null) }
+    var createPinFor by remember { mutableStateOf<Playlist?>(null) }
+    var unlockFor by remember { mutableStateOf<Playlist?>(null) }
+    var showPinEntry by remember { mutableStateOf(false) }
+    val unlocked by vm.lock.unlocked.collectAsStateWithLifecycle()
+    val bioOn by vm.lock.biometricEnabled.collectAsStateWithLifecycle()
+    val activity = context as androidx.fragment.app.FragmentActivity
 
     Column(Modifier.fillMaxSize()) {
         Row(
@@ -124,6 +132,7 @@ fun PlaylistsScreen(vm: AppViewModel, bottomPadding: Dp, onOpen: (String) -> Uni
             }
             items(playlists, key = { it.id }) { playlist ->
                 var menu by remember { mutableStateOf(false) }
+                val isLockedNow = playlist.locked && !unlocked
                 val coverSongs = remember(playlist.songIds, songs) { vm.songsOf(playlist).take(4) }
                 GlassCard(
                     Modifier.fillMaxWidth().clickable { onOpen(playlist.id.toString()) }.animateItem(),
@@ -131,7 +140,9 @@ fun PlaylistsScreen(vm: AppViewModel, bottomPadding: Dp, onOpen: (String) -> Uni
                 ) {
                     Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
                         val customCover = remember(playlist.id, coverRev) { coverStore.playlistCoverUri(playlist.id) }
-                        if (customCover != null) {
+                        if (isLockedNow) {
+                            GradientIconBadge(Icons.Rounded.Lock, size = 58.dp, corner = 17.dp)
+                        } else if (customCover != null) {
                             coil.compose.AsyncImage(
                                 model = customCover,
                                 contentDescription = null,
@@ -145,8 +156,9 @@ fun PlaylistsScreen(vm: AppViewModel, bottomPadding: Dp, onOpen: (String) -> Uni
                         Column(Modifier.weight(1f)) {
                             Text(playlist.name, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             Text(
-                                "${Format.count(playlist.songIds.size)} آهنگ",
-                                style = MaterialTheme.typography.bodySmall, color = extras.textDim,
+                                if (isLockedNow) "خصوصی — قفل" else "${Format.count(playlist.songIds.size)} آهنگ",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = if (isLockedNow) MaterialTheme.colorScheme.primary else extras.textDim,
                             )
                         }
                         Box {
@@ -168,6 +180,27 @@ fun PlaylistsScreen(vm: AppViewModel, bottomPadding: Dp, onOpen: (String) -> Uni
                                         text = { Text("حذف عکس کاور", color = MaterialTheme.colorScheme.onSurface) },
                                         leadingIcon = { Icon(Icons.Rounded.HideImage, null, Modifier.size(19.dp), tint = MaterialTheme.colorScheme.onSurface) },
                                         onClick = { onRemoveCover(playlist); menu = false },
+                                    )
+                                }
+                                if (!playlist.locked) {
+                                    DropdownMenuItem(
+                                        text = { Text("قفل کردن فهرست (خصوصی)", color = MaterialTheme.colorScheme.onSurface) },
+                                        leadingIcon = { Icon(Icons.Rounded.Lock, null, Modifier.size(19.dp), tint = MaterialTheme.colorScheme.onSurface) },
+                                        onClick = {
+                                            menu = false
+                                            if (!vm.lock.hasPin()) createPinFor = playlist
+                                            else { vm.setPlaylistLocked(playlist.id, true); vm.notify("فهرست خصوصی شد") }
+                                        },
+                                    )
+                                } else {
+                                    DropdownMenuItem(
+                                        text = { Text("برداشتن قفل فهرست", color = MaterialTheme.colorScheme.onSurface) },
+                                        leadingIcon = { Icon(Icons.Rounded.LockOpen, null, Modifier.size(19.dp), tint = MaterialTheme.colorScheme.onSurface) },
+                                        onClick = {
+                                            menu = false
+                                            if (unlocked) { vm.setPlaylistLocked(playlist.id, false); vm.notify("قفل برداشته شد") }
+                                            else unlockFor = playlist
+                                        },
                                     )
                                 }
                                 DropdownMenuItem(
@@ -232,6 +265,33 @@ fun PlaylistsScreen(vm: AppViewModel, bottomPadding: Dp, onOpen: (String) -> Uni
         ) {
             Text("«${target.name}» حذف شود؟ آهنگ‌ها از دستگاه پاک نمی‌شوند.")
         }
+    }
+    createPinFor?.let { target ->
+        ava.music.ui.components.PinCreateDialog(vm, onCreated = {
+            vm.setPlaylistLocked(target.id, true)
+            vm.notify("فهرست خصوصی شد")
+            createPinFor = null
+        }, onDismiss = { createPinFor = null })
+    }
+    unlockFor?.let { target ->
+        if (bioOn && ava.music.ui.components.canUseBiometric(activity)) {
+            androidx.compose.runtime.LaunchedEffect(target.id) {
+                ava.music.ui.components.biometricUnlock(
+                    activity,
+                    onSuccess = { vm.lock.unlock(); vm.setPlaylistLocked(target.id, false); vm.notify("قفل برداشته شد"); unlockFor = null },
+                    onUsePin = { showPinEntry = true },
+                )
+            }
+        } else {
+            androidx.compose.runtime.LaunchedEffect(target.id) { showPinEntry = true }
+        }
+    }
+    if (showPinEntry) {
+        ava.music.ui.components.PinEntryDialog(vm, onUnlocked = {
+            showPinEntry = false
+            unlockFor?.let { vm.setPlaylistLocked(it.id, false); vm.notify("قفل برداشته شد") }
+            unlockFor = null
+        }, onDismiss = { showPinEntry = false; unlockFor = null })
     }
 }
 

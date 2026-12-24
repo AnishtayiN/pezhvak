@@ -9,7 +9,6 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
-import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -101,7 +100,7 @@ import ava.music.ui.components.GlassCard
 import ava.music.ui.components.LyricsSheet
 import ava.music.ui.components.MiniPlayer
 import ava.music.ui.components.SongOptionsSheet
-import ava.music.ui.components.openDefaultPlayerSettings
+import ava.music.ui.components.openFileManager
 import ava.music.ui.screens.AlbumDetailScreen
 import ava.music.ui.screens.AlbumsScreen
 import ava.music.ui.screens.ArtistDetailScreen
@@ -113,6 +112,9 @@ import ava.music.ui.screens.EqualizerScreen
 import ava.music.ui.screens.FolderDetailScreen
 import ava.music.ui.screens.FoldersScreen
 import ava.music.ui.screens.LibraryScreen
+import ava.music.ui.screens.ListenScreen
+import ava.music.ui.screens.ThemesScreen
+import ava.music.ui.screens.ThemeBuilderScreen
 import ava.music.ui.screens.NowPlayingScreen
 import ava.music.ui.screens.PermissionScreen
 import ava.music.ui.screens.PlaylistDetailScreen
@@ -129,6 +131,7 @@ import ava.music.ui.theme.AvaTheme
 import ava.music.ui.theme.LocalAvaExtras
 import ava.music.util.BackupManager
 import ava.music.util.CrashReporter
+import ava.music.util.Format
 import ava.music.util.IncomingIntent
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
@@ -136,7 +139,7 @@ import kotlinx.coroutines.flow.consumeAsFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-class MainActivity : ComponentActivity() {
+class MainActivity : androidx.fragment.app.FragmentActivity() {
 
     /** Audio VIEW/SEND and play-from-search intents, consumed by the UI. */
     val incomingIntents = Channel<Intent>(Channel.UNLIMITED)
@@ -148,9 +151,9 @@ class MainActivity : ComponentActivity() {
         if (savedInstanceState == null) offerIncoming(intent)
         setContent {
             val vm: AppViewModel = viewModel()
-            val theme by vm.settings.theme.collectAsStateWithLifecycle()
+            val themeSpec by vm.themeSpec.collectAsStateWithLifecycle()
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
-                AvaTheme(theme) {
+                AvaTheme(themeSpec) {
                     // Surface guarantees readable content color + proper background
                     // in BOTH themes (fixes dark-on-dark / light-on-dark text).
                     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
@@ -159,6 +162,12 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+    }
+
+    override fun onStop() {
+        super.onStop()
+        // Private playlists re-lock as soon as the app goes to background.
+        (application as App).lockStore.lock()
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -251,7 +260,9 @@ private fun AppRoot(vm: AppViewModel) {
     LaunchedEffect(Unit) {
         activity.incomingIntents.consumeAsFlow().collect { intent ->
             val uri = IncomingIntent.audioUri(intent)
+            val listenCode = IncomingIntent.listenCode(intent)
             when {
+                listenCode != null -> vm.setPendingListenCode(listenCode)
                 uri != null -> vm.playExternalUri(uri)
                 IncomingIntent.isPlayFromSearch(intent) ->
                     if (!vm.playFromSearch(IncomingIntent.searchQuery(intent))) {
@@ -299,6 +310,24 @@ private fun AppRoot(vm: AppViewModel) {
         }
     }
 
+    // Scanned listen-together QR → open the join screen.
+    val pendingListenCode by vm.pendingListenCode.collectAsStateWithLifecycle()
+    LaunchedEffect(pendingListenCode) {
+        pendingListenCode?.let { code ->
+            navController.navigate("listen/$code") { launchSingleTop = true }
+            vm.consumePendingListenCode()
+        }
+    }
+
+    // Private session expiry ticker (2 minutes), only while unlocked.
+    val sessionUnlocked by vm.lock.unlocked.collectAsStateWithLifecycle()
+    LaunchedEffect(sessionUnlocked) {
+        while (sessionUnlocked) {
+            kotlinx.coroutines.delay(1000)
+            vm.lock.checkExpiry()
+        }
+    }
+
     // First-launch default-player prompt (shown once; also reachable from Settings).
     val defaultPromptShown by vm.settings.defaultPromptShown.collectAsStateWithLifecycle()
     var showDefaultPrompt by remember { mutableStateOf(false) }
@@ -323,7 +352,7 @@ private fun AppRoot(vm: AppViewModel) {
     }
     if (showDefaultSteps) {
         DefaultPlayerStepsDialog(
-            onOpenSettings = { showDefaultSteps = false; openDefaultPlayerSettings(context) },
+            onOpenFileManager = { showDefaultSteps = false; openFileManager(context) },
             onDismiss = { showDefaultSteps = false },
         )
     }
@@ -384,9 +413,33 @@ private fun AppRoot(vm: AppViewModel) {
     }
 
     Box(Modifier.fillMaxSize()) {
-        // Subtle animated aurora behind everything (draw-phase only, cheap).
+        // Theme background: aurora / solid / blurred cover / custom photo.
         if (!isPlayer) {
-            AmbientGlow(playing = playerUi.isPlaying, Modifier.fillMaxSize())
+            when (extras.bgStyle) {
+                2, 3 -> {
+                    val app = context.applicationContext as ava.music.App
+                    val bgData: Any? = if (extras.bgStyle == 3) {
+                        remember(extras.bgPhoto) { app.themeStore.photoUri(extras.bgPhoto) }
+                    } else {
+                        val song = vm.currentSong
+                        remember(song?.id, coverRev) { song?.let { app.coverStore.effectiveArtwork(it) } }
+                    }
+                    if (bgData != null) {
+                        val blurPx = (64 - extras.bgBlur * 56).toInt().coerceIn(8, 64)
+                        coil.compose.AsyncImage(
+                            model = coil.request.ImageRequest.Builder(context)
+                                .data(bgData).size(coil.size.Size(blurPx, blurPx))
+                                .placeholder(android.R.color.transparent).error(android.R.color.transparent).build(),
+                            contentDescription = null,
+                            contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+                            modifier = Modifier.fillMaxSize(),
+                        )
+                        Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background.copy(alpha = extras.bgDarken)))
+                    }
+                }
+                0 -> AmbientGlow(playing = playerUi.isPlaying, Modifier.fillMaxSize())
+                // 1 = solid: nothing behind the Surface background
+            }
         }
 
         NavHost(
@@ -435,6 +488,8 @@ private fun AppRoot(vm: AppViewModel) {
                     SettingsScreen(vm, listBottomPadding,
                         onOpenEqualizer = { navController.navigate("eq") },
                         onOpenCar = { navController.navigate("car") },
+                        onOpenThemes = { navController.navigate("themes") },
+                        onOpenListen = { navController.navigate("listen") },
                         onBackup = { runCatching { backupLauncher.launch("pezhvak-backup.pezhvak") } },
                         onRestore = { runCatching { restoreLauncher.launch(arrayOf("*/*")) } },
                         onRequestBtPermission = {
@@ -542,6 +597,31 @@ private fun AppRoot(vm: AppViewModel) {
             }
             composable("car") {
                 CarScreen(vm) { navController.popBackStack() }
+            }
+            composable("themes") {
+                Box(Modifier.fillMaxSize().statusBarsPadding()) {
+                    ThemesScreen(vm, listBottomPadding,
+                        onBack = { navController.popBackStack() },
+                        onEditTheme = { id -> navController.navigate("themeBuilder/$id") },
+                    )
+                }
+            }
+            composable("themeBuilder/{id}") { entry ->
+                Box(Modifier.fillMaxSize().statusBarsPadding()) {
+                    ThemeBuilderScreen(
+                        vm, entry.arguments?.getString("id") ?: "new", listBottomPadding,
+                    ) { navController.popBackStack() }
+                }
+            }
+            composable("listen") {
+                Box(Modifier.fillMaxSize().statusBarsPadding()) {
+                    ListenScreen(vm, listBottomPadding) { navController.popBackStack() }
+                }
+            }
+            composable("listen/{code}") { entry ->
+                Box(Modifier.fillMaxSize().statusBarsPadding()) {
+                    ListenScreen(vm, listBottomPadding, entry.arguments?.getString("code") ?: "") { navController.popBackStack() }
+                }
             }
             composable("ringtone/{songId}") { entry ->
                 Box(Modifier.fillMaxSize().statusBarsPadding()) {
@@ -710,6 +790,79 @@ private fun AppRoot(vm: AppViewModel) {
             onDismiss = { createForSong = null },
         )
     }
+
+    // ---- In-app update dialog (Persian, optional, never forced) ----
+    val updateInfo by vm.updateInfo.collectAsStateWithLifecycle()
+    val updateProgress by vm.updateProgress.collectAsStateWithLifecycle()
+    val pendingInstall by vm.pendingInstall.collectAsStateWithLifecycle()
+    updateInfo?.let { info ->
+        if (updateProgress == null) {
+            AvaDialog(
+                onDismiss = { vm.dismissUpdate() },
+                title = "نسخه جدید پژواک ${Format.persianDigits(info.version)}",
+                confirmText = "دانلود و نصب",
+                onConfirm = { vm.downloadAndInstallUpdate() },
+                dismissText = "بعداً",
+            ) {
+                Column {
+                    Text(
+                        "نسخه جدید آماده است" + if (info.sizeBytes > 0) " (${Format.persianDigits("%.1f".format(java.util.Locale.US, info.sizeBytes / 1048576f))} مگابایت)" else "",
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    Column(Modifier.heightIn(max = 260.dp).verticalScroll(rememberScrollState())) {
+                        Text(
+                            info.notes.ifBlank { "بهبودها و رفع اشکال" },
+                            style = MaterialTheme.typography.bodySmall, color = extras.textDim,
+                        )
+                    }
+                    Spacer(Modifier.height(8.dp))
+                    androidx.compose.material3.TextButton(onClick = { vm.skipUpdateVersion() }) {
+                        Text("این نسخه را نشان نده", color = extras.textDim, style = MaterialTheme.typography.labelMedium)
+                    }
+                }
+            }
+        }
+    }
+    updateProgress?.let { pct ->
+        AvaDialog(
+            onDismiss = { },
+            title = "دانلود به‌روزرسانی",
+            dismissText = "ادامه در پس‌زمینه",
+        ) {
+            Column {
+                Text(
+                    "${Format.persianDigits(pct.toString())}٪ دانلود شد…",
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+                Spacer(Modifier.height(10.dp))
+                androidx.compose.material3.LinearProgressIndicator(
+                    progress = { pct / 100f },
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+        }
+    }
+    if (pendingInstall != null) {
+        AvaDialog(
+            onDismiss = { vm.cancelPendingInstall() },
+            title = "اجازه نصب به‌روزرسانی",
+            confirmText = "باز کردن تنظیمات اجازه",
+            onConfirm = { ava.music.util.UpdateChecker.openInstallPermission(context) },
+            dismissText = "بعداً",
+        ) {
+            Column {
+                Text(
+                    "برای نصب مستقیم، به پژواک اجازه «نصب برنامه‌های ناشناس» بدهید، سپس برگردید و «نصب» را بزنید.",
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+                Spacer(Modifier.height(10.dp))
+                androidx.compose.material3.TextButton(onClick = { vm.retryInstall() }) {
+                    Text("نصب کردم؛ ادامه بده", color = MaterialTheme.colorScheme.primary)
+                }
+            }
+        }
+    }
 }
 
 /** Floating glass pill with a sliding gradient indicator. */
@@ -723,7 +876,10 @@ private fun GlassNavBar(currentRoute: String?, modifier: Modifier = Modifier, on
     }
     val activeIndex = tabs.indexOfFirst { it.route == activeTab }.coerceAtLeast(0)
 
-    GlassCard(modifier.fillMaxWidth(), corner = 30.dp, strong = true) {
+    GlassCard(
+        modifier.fillMaxWidth(), corner = 30.dp, strong = true,
+        background = if (extras.navStyle == 1) Brush.linearGradient(listOf(extras.bg2, extras.bg2)) else null,
+    ) {
         BoxWithConstraints(Modifier.fillMaxWidth().height(68.dp)) {
             val itemWidth = maxWidth / tabs.size
             val indicatorX by animateDpAsState(

@@ -45,6 +45,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ava.music.ui.AppViewModel
 import ava.music.ui.components.pressScale
+import ava.music.ui.components.rtlMirror
 import ava.music.ui.theme.LocalAvaExtras
 
 /** Car mode: giant glowing buttons, minimal text, zero fiddly controls. */
@@ -95,7 +96,7 @@ fun CarScreen(vm: AppViewModel, onBack: () -> Unit) {
             verticalAlignment = Alignment.CenterVertically,
         ) {
             IconButton(onClick = { vm.previous() }, modifier = Modifier.size(110.dp)) {
-                Icon(Icons.Rounded.SkipPrevious, "قبلی", Modifier.size(84.dp))
+                Icon(Icons.Rounded.SkipPrevious, "قبلی", Modifier.size(84.dp).rtlMirror())
             }
             Box(
                 Modifier
@@ -114,7 +115,7 @@ fun CarScreen(vm: AppViewModel, onBack: () -> Unit) {
                 )
             }
             IconButton(onClick = { vm.next() }, modifier = Modifier.size(110.dp)) {
-                Icon(Icons.Rounded.SkipNext, "بعدی", Modifier.size(84.dp))
+                Icon(Icons.Rounded.SkipNext, "بعدی", Modifier.size(84.dp).rtlMirror())
             }
         }
         Spacer(Modifier.weight(1f))

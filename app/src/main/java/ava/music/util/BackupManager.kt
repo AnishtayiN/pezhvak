@@ -25,6 +25,7 @@ object BackupManager {
             settingsLines = app.settingsStore.exportLines(),
             statsText = app.statsStore.exportText(),
             tagsText = app.tagStore.exportText(),
+            themesText = app.themeStore.exportText(),
         )
         context.contentResolver.openOutputStream(uri)?.use { out ->
             ZipOutputStream(out.buffered()).use { zip ->
@@ -41,6 +42,16 @@ object BackupManager {
                     f.inputStream().use { it.copyTo(zip) }
                     zip.closeEntry()
                 }
+                app.lyricsStore.allOnlineFiles().forEach { f ->
+                    zip.putNextEntry(ZipEntry("lyrics_online/${f.name}"))
+                    f.inputStream().use { it.copyTo(zip) }
+                    zip.closeEntry()
+                }
+                app.themeStore.allPhotoFiles().forEach { f ->
+                    zip.putNextEntry(ZipEntry("theme_bg/${f.name}"))
+                    f.inputStream().use { it.copyTo(zip) }
+                    zip.closeEntry()
+                }
             }
         } ?: return false
         true
@@ -52,6 +63,8 @@ object BackupManager {
         var payload: BackupCodec.Payload? = null
         val covers = mutableListOf<Pair<String, ByteArray>>()
         val lyrics = mutableListOf<Pair<String, String>>()
+        val onlineLyrics = mutableListOf<Pair<String, String>>()
+        val themePhotos = mutableListOf<Pair<String, ByteArray>>()
         context.contentResolver.openInputStream(uri)?.use { input ->
             ZipInputStream(input.buffered()).use { zip ->
                 var entry = zip.nextEntry
@@ -62,6 +75,8 @@ object BackupManager {
                             entry.name == "backup.txt" -> payload = BackupCodec.decode(String(bytes))
                             entry.name.startsWith("covers/") -> covers.add(entry.name.removePrefix("covers/") to bytes)
                             entry.name.startsWith("lyrics/") -> lyrics.add(entry.name.removePrefix("lyrics/") to String(bytes))
+                            entry.name.startsWith("lyrics_online/") -> onlineLyrics.add(entry.name.removePrefix("lyrics_online/") to String(bytes))
+                            entry.name.startsWith("theme_bg/") -> themePhotos.add(entry.name.removePrefix("theme_bg/") to bytes)
                         }
                     }
                     zip.closeEntry()
@@ -74,8 +89,13 @@ object BackupManager {
         app.settingsStore.importLines(p.settingsLines)
         app.statsStore.importText(p.statsText)
         app.tagStore.importText(p.tagsText)
+        // Themes restore, but the private PIN never travels in a backup:
+        // locked playlists stay locked and need a PIN on this device.
+        app.themeStore.importText(p.themesText)
         covers.forEach { (name, bytes) -> app.coverStore.restoreCover(name, bytes) }
         lyrics.forEach { (name, text) -> app.lyricsStore.restoreLyrics(name, text) }
+        onlineLyrics.forEach { (name, text) -> app.lyricsStore.restoreOnlineLyrics(name, text) }
+        themePhotos.forEach { (name, bytes) -> app.themeStore.restorePhoto(name, bytes) }
         true
     }.getOrDefault(false)
 }

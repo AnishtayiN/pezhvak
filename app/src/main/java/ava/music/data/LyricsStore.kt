@@ -12,9 +12,42 @@ import java.io.File
  */
 class LyricsStore(private val context: Context) {
     private val dir = File(context.filesDir, "lyrics").apply { mkdirs() }
+    private val onlineDir = File(context.filesDir, "lyrics_online").apply { mkdirs() }
 
     fun userFile(songId: Long): File = File(dir, "song_$songId.lrc")
     fun hasUserLyrics(songId: Long): Boolean = userFile(songId).exists()
+
+    // ---- online cache (LRCLIB) ----
+
+    fun onlineFile(songId: Long): File = File(onlineDir, "song_$songId.lrc")
+    fun onlineMissFile(songId: Long): File = File(onlineDir, "song_$songId.none")
+
+    fun loadCachedOnline(songId: Long): Lyrics? = runCatching {
+        val f = onlineFile(songId)
+        if (!f.exists()) return null
+        val l = LrcParser.parse(f.readText())
+        if (l.lines.isNotEmpty()) l.copy(online = true) else null
+    }.getOrNull()
+
+    fun hasOnlineMiss(songId: Long): Boolean = onlineMissFile(songId).exists()
+
+    fun saveOnline(songId: Long, lyrics: Lyrics) {
+        runCatching { onlineFile(songId).writeText(LrcParser.serialize(lyrics)) }
+    }
+
+    fun markOnlineMiss(songId: Long) {
+        runCatching { onlineMissFile(songId).writeText("1") }
+    }
+
+    fun clearOnlineMiss(songId: Long) { runCatching { onlineMissFile(songId).delete() } }
+
+    fun allOnlineFiles(): List<File> = onlineDir.listFiles()?.filter { it.name.endsWith(".lrc") } ?: emptyList()
+
+    fun restoreOnlineLyrics(fileName: String, text: String): Boolean = runCatching {
+        if (!fileName.matches(Regex("song_\\d+\\.lrc"))) return false
+        File(onlineDir, fileName).writeText(text)
+        true
+    }.getOrDefault(false)
 
     fun saveUser(songId: Long, raw: String) {
         runCatching {
@@ -62,6 +95,7 @@ class LyricsStore(private val context: Context) {
                 }
             }
         }
+        loadCachedOnline(song.id)?.let { return it }
         return Lyrics.EMPTY
     }
 }

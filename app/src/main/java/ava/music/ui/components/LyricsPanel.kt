@@ -1,5 +1,6 @@
 package ava.music.ui.components
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -22,6 +23,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material.icons.rounded.Fullscreen
 import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -57,6 +59,7 @@ import ava.music.data.Song
 import ava.music.ui.AppViewModel
 import ava.music.ui.theme.LocalAvaExtras
 import ava.music.util.Format
+import kotlinx.coroutines.launch
 
 private enum class LyricsMode { VIEW, EDIT, SYNC }
 
@@ -101,11 +104,33 @@ fun LyricsSheet(vm: AppViewModel, song: Song, onDismiss: () -> Unit) {
                 GradientIconBadge(Icons.Rounded.MusicNote, size = 38.dp, corner = 12.dp)
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
-                    Text("متن آهنگ", style = MaterialTheme.typography.titleMedium)
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text("متن آهنگ", style = MaterialTheme.typography.titleMedium)
+                        if (lyrics.online) {
+                            Spacer(Modifier.width(8.dp))
+                            Box(
+                                Modifier.clip(RoundedCornerShape(8.dp))
+                                    .background(artColors.primary.copy(alpha = 0.18f))
+                                    .padding(horizontal = 7.dp, vertical = 2.dp),
+                            ) {
+                                Text("متن آنلاین", style = MaterialTheme.typography.labelSmall, color = artColors.primary)
+                            }
+                        }
+                    }
                     Text(
                         song.title, style = MaterialTheme.typography.bodySmall,
                         color = extras.textDim, maxLines = 1,
                     )
+                }
+                if (mode == LyricsMode.VIEW && lyrics.synced) {
+                    val context = androidx.compose.ui.platform.LocalContext.current
+                    IconButton(onClick = {
+                        runCatching {
+                            context.startActivity(android.content.Intent(context, ava.music.LockLyricsActivity::class.java))
+                        }
+                    }) {
+                        Icon(Icons.Rounded.Fullscreen, "نمایش تمام‌صفحه / صفحه قفل", Modifier.size(23.dp), tint = extras.textDim)
+                    }
                 }
                 if (mode == LyricsMode.VIEW) {
                     IconButton(onClick = {
@@ -131,10 +156,29 @@ fun LyricsSheet(vm: AppViewModel, song: Song, onDismiss: () -> Unit) {
                                 EmptyState(
                                     Icons.Rounded.MusicNote,
                                     "متنی پیدا نشد",
-                                    "فایل LRC کنار آهنگ یا متن تعبیه‌شده پیدا نشد. می‌توانید متن را خودتان اضافه کنید.",
+                                    "متن محلی یا آنلاین پیدا نشد. دوباره آنلاین جست‌وجو کنید یا خودتان متن را اضافه کنید.",
                                     actionText = "افزودن متن",
                                     onAction = { editText = ""; mode = LyricsMode.EDIT },
                                 )
+                                Spacer(Modifier.height(10.dp))
+                                val scope = androidx.compose.runtime.rememberCoroutineScope()
+                                var searching by remember { mutableStateOf(false) }
+                                androidx.compose.material3.TextButton(onClick = {
+                                    if (!searching) {
+                                        searching = true
+                                        scope.launch {
+                                            val l = vm.retryOnlineLyrics(song)
+                                            searching = false
+                                            if (l != null) { reloadKey++; vm.notify("متن آنلاین پیدا شد") }
+                                            else vm.notify("متن آنلاین هم پیدا نشد")
+                                        }
+                                    }
+                                }) {
+                                    Text(
+                                        if (searching) "در حال جست‌وجوی آنلاین…" else "جست‌وجوی آنلاین دوباره",
+                                        color = artColors.primary,
+                                    )
+                                }
                             }
                         }
                     } else {

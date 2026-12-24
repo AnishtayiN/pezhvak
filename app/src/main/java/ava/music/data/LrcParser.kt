@@ -3,7 +3,7 @@ package ava.music.data
 /** A single lyrics line. [timeMs] < 0 means unsynced (plain text line). */
 data class LyricLine(val timeMs: Long, val text: String)
 
-data class Lyrics(val lines: List<LyricLine>) {
+data class Lyrics(val lines: List<LyricLine>, val online: Boolean = false) {
     val synced: Boolean get() = lines.any { it.timeMs >= 0 }
     companion object { val EMPTY = Lyrics(emptyList()) }
 }

@@ -16,6 +16,7 @@ object BackupCodec {
         val settingsLines: List<String>,
         val statsText: String,
         val tagsText: String,
+        val themesText: String = "",
     )
 
     fun encode(p: Payload): String = buildString {
@@ -27,6 +28,7 @@ object BackupCodec {
         p.settingsLines.forEach { appendLine("SETTING\t$it") }
         p.statsText.lineSequence().filter { it.isNotBlank() }.forEach { appendLine("STATS_LINE\t$it") }
         p.tagsText.lineSequence().filter { it.isNotBlank() }.forEach { appendLine("TAGS_LINE\t$it") }
+        p.themesText.lineSequence().filter { it.isNotBlank() }.forEach { appendLine("THEMES_LINE\t$it") }
     }
 
     fun decode(raw: String): Payload? {
@@ -39,6 +41,7 @@ object BackupCodec {
         val settings = mutableListOf<String>()
         val stats = StringBuilder()
         val tags = StringBuilder()
+        val themes = StringBuilder()
         lines.drop(1).forEach { line ->
             val tab = line.indexOf('\t')
             if (tab <= 0) return@forEach
@@ -52,8 +55,9 @@ object BackupCodec {
                 "SETTING" -> settings.add(value)
                 "STATS_LINE" -> stats.appendLine(value)
                 "TAGS_LINE" -> tags.appendLine(value)
+                "THEMES_LINE" -> themes.appendLine(value)
             }
         }
-        return Payload(playlists, fav, recentPlayed, recentSearches, settings, stats.toString(), tags.toString())
+        return Payload(playlists, fav, recentPlayed, recentSearches, settings, stats.toString(), tags.toString(), themes.toString())
     }
 }

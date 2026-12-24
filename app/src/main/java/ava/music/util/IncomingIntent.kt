@@ -10,7 +10,8 @@ import android.provider.MediaStore
 object IncomingIntent {
 
     fun audioUri(intent: Intent): Uri? = when (intent.action) {
-        Intent.ACTION_VIEW -> intent.data
+        Intent.ACTION_VIEW ->
+            intent.data?.takeIf { it.scheme == "content" || it.scheme == "file" }
         Intent.ACTION_SEND ->
             if (Build.VERSION.SDK_INT >= 33) {
                 intent.getParcelableExtra(Intent.EXTRA_STREAM, Uri::class.java)
@@ -19,6 +20,13 @@ object IncomingIntent {
                 intent.getParcelableExtra(Intent.EXTRA_STREAM)
             }
         else -> null
+    }
+
+    /** pezhvak://listen?c=CODE — scanned «listen together» QR link. */
+    fun listenCode(intent: Intent): String? {
+        val data = intent.data ?: return null
+        if (intent.action != Intent.ACTION_VIEW || data.scheme != "pezhvak" || data.host != "listen") return null
+        return data.getQueryParameter("c")?.takeIf { it.isNotBlank() }
     }
 
     fun isPlayFromSearch(intent: Intent): Boolean =
