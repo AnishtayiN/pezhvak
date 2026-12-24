@@ -1,24 +1,38 @@
 <div align="center">
 
-<img src="docs/banner.png" alt="پژواک — Pezhvak" width="100%"/>
+<img src="docs/banner.png" alt="پژواک — پخش‌کننده موسیقی فارسی اندروید | Pezhvak — Persian Android music player" width="100%"/>
 
 <br/><br/>
 
-**پخش‌کننده موسیقی فارسی اندروید — سبک، شیشه‌ای، خفن**
+# پژواک (Pezhvak) — پخش‌کننده موسیقی فارسی اندروید | Persian Android Music Player
+
+**موزیک پلیر فارسی اندروید — سبک، شیشه‌ای، خفن**
 **The Persian Android music player — light, glassy, gorgeous**
 
-### 🌐 [pezhvak.anishtayin.loc.cc](https://pezhvak.anishtayin.loc.cc) — وب‌سایت رسمی · Official website
+### 🌐 [وب‌سایت رسمی پژواک — pezhvak.anishtayin.loc.cc](https://pezhvak.anishtayin.loc.cc) · [Official Pezhvak website](https://pezhvak.anishtayin.loc.cc)
 
-[فارسی](#fa) · [English](#en)
+### ⬇️ [دانلود آخرین نسخه پژواک (APK اندروید)](https://github.com/AnishtayiN/pezhvak/releases/latest) · [Download latest Pezhvak APK](https://github.com/AnishtayiN/pezhvak/releases/latest)
+
+[فارسی](#fa) · [English](#en) · [پرسش‌های پرتکرار](#faq)
 
 <br/>
 
-[![Release](https://img.shields.io/badge/Release-v6.2.0-8B5CF6?style=for-the-badge&logo=android&logoColor=white&labelColor=07080F)](https://github.com/AnishtayiN/pezhvak/releases/latest)
-[![Android](https://img.shields.io/badge/Android-3DDC84?style=for-the-badge&logo=android&logoColor=white&labelColor=07080F)](https://github.com/AnishtayiN/pezhvak/releases/latest)
-[![APK](https://img.shields.io/badge/APK-3.4%20MB-EC4899?style=for-the-badge&logo=files&logoColor=white&labelColor=07080F)](https://github.com/AnishtayiN/pezhvak/releases/latest)
-[![Persian RTL](https://img.shields.io/badge/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-RTL-38BDF8?style=for-the-badge&labelColor=07080F)](https://github.com/AnishtayiN/pezhvak#fa)
+[![آخرین نسخه پژواک | Latest Pezhvak release v6.2.0](https://img.shields.io/badge/Release-v6.2.0-8B5CF6?style=for-the-badge&logo=android&logoColor=white&labelColor=07080F)](https://github.com/AnishtayiN/pezhvak/releases/latest)
+[![پشتیبانی اندروید ۷ به بالا | Android 7+ support](https://img.shields.io/badge/Android-3DDC84?style=for-the-badge&logo=android&logoColor=white&labelColor=07080F)](https://github.com/AnishtayiN/pezhvak/releases/latest)
+[![حجم APK پژواک ۳٫۴ مگابایت | Pezhvak APK size 3.4 MB](https://img.shields.io/badge/APK-3.4%20MB-EC4899?style=for-the-badge&logo=files&logoColor=white&labelColor=07080F)](https://github.com/AnishtayiN/pezhvak/releases/latest)
+[![رابط فارسی راست‌به‌چپ | Persian RTL interface](https://img.shields.io/badge/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-RTL-38BDF8?style=for-the-badge&labelColor=07080F)](https://github.com/AnishtayiN/pezhvak#fa)
 
 </div>
+
+---
+
+<div dir="rtl">
+
+**پژواک** یک **پخش‌کننده موسیقی فارسی برای اندروید** (موزیک پلیر فارسی) است برای کسانی که موسیقی محلی خودشان را با رابطی کاملاً فارسی و راست‌به‌چپ می‌خواهند: **متن هم‌زمان روی کاور**، **حذف صدای خواننده (کارائوکه)**، **تم دلخواه**، **موج صدا**، **فهرست خصوصی با اثر انگشت** — سبک، **بدون تبلیغ** و بدون ردیابی. دانلود پژواک رایگان است و مستقیم از همین صفحه انجام می‌شود.
+
+</div>
+
+**Pezhvak** is a **Persian music player for Android** — a light, offline-first local music app with a fully Persian RTL interface (and English support): synced on-artwork lyrics, vocal removal / karaoke, a custom theme builder, waveform seek and fingerprint-locked private playlists. Free, open source, **no ads and no tracking** — built for people who want a beautiful Farsi music player on their Android phone.
 
 ---
 
@@ -28,7 +42,7 @@
 
 ## 🎧 معرفی پژواک
 
-**پژواک** یک پخش‌کننده موسیقی محلی برای اندروید است؛ کاملاً فارسی و راست‌به‌چپ، با فونت وزیرمتن و اعداد فارسی. یک هدف ساده: **سبک‌تر از پخش‌کننده سیستم** باشد — حافظه و باتری کمتری مصرف کند، با کتابخانه‌های بزرگ (۱۰۰۰+ آهنگ) روان بماند — و در عین حال خفن‌ترین طراحی ممکن را داشته باشد: شیشه‌ای، درخشان، با تم‌هایی که خودتان می‌سازید و رنگ‌هایی که از کاور هر آهنگ جان می‌گیرند.
+**پژواک** یک پخش‌کننده موسیقی محلی (موزیک پلیر فارسی) برای اندروید است؛ کاملاً فارسی و راست‌به‌چپ، با فونت وزیرمتن و اعداد فارسی. یک هدف ساده: **سبک‌تر از پخش‌کننده سیستم** باشد — حافظه و باتری کمتری مصرف کند، با کتابخانه‌های بزرگ (۱۰۰۰+ آهنگ) روان بماند — و در عین حال خفن‌ترین طراحی ممکن را داشته باشد: شیشه‌ای، درخشان، با تم‌هایی که خودتان می‌سازید و رنگ‌هایی که از کاور هر آهنگ جان می‌گیرند.
 
 > پژواک یعنی «echo». نشان برنامه، موج صدا/اکولایزری است که حرف «پ» را می‌سازد. 🎶
 
@@ -101,6 +115,25 @@
 - ✂️ فایل‌های صوتی هرگز تغییر نمی‌کنند — کاور، اطلاعات، تم‌ها و نسخه کارائوکه فقط در فضای خصوصی برنامه یا پوشه‌ای که خودتان می‌بینید ذخیره می‌شوند
 - 🔐 رمز فهرست‌های خصوصی درهم‌سازی‌شده و فقط روی گوشی می‌ماند؛ هرگز در پشتیبان‌گیری ذخیره نمی‌شود
 - 💾 پشتیبان‌گیری فقط با انتخاب خودتان و در مسیری که خودتان تعیین می‌کنید
+
+<a id="faq"></a>
+
+## ❓ پرسش‌های پرتکرار درباره پژواک
+
+**پژواک چیه؟**
+پژواک یک پخش‌کننده موسیقی فارسی برای اندروید است (موزیک پلیر فارسی) که آهنگ‌های روی گوشی شما را با رابطی کاملاً فارسی و راست‌به‌چپ پخش می‌کند — با متن هم‌زمان روی کاور، تم دلخواه، کارائوکه، موج صدا و فهرست خصوصی. متن‌باز است و در گیت‌هاب منتشر می‌شود.
+
+**پژواک رایگانه؟**
+بله، کاملاً رایگان — بدون تبلیغ، بدون خرید درون‌برنامه‌ای، بدون حساب کاربری و بدون ردیابی.
+
+**بدون اینترنت کار می‌کنه؟**
+بله. پخش موسیقی کاملاً آفلاین و محلی است. اینترنت فقط برای سه چیز اختیاری استفاده می‌شود: دریافت متن آهنگ از LRCLIB، بررسی به‌روزرسانی، و «شنیدن دسته‌جمعی» که فقط روی وای‌فای محلی کار می‌کند — همه قابل خاموش کردن.
+
+**چطور پژواک را نصب کنم؟**
+[آخرین نسخه APK را دانلود کنید](https://github.com/AnishtayiN/pezhvak/releases/latest)، روی فایل بزنید، در صورت نیاز «نصب از منابع ناشناس» را مجاز کنید و نصب کنید. روی نسخه قبلی به‌روزرسانی می‌شود و همه داده‌ها حفظ می‌شوند. اندروید ۷ به بالا لازم است. راهنمای کامل در [وب‌سایت پژواک](https://pezhvak.anishtayin.loc.cc/#install) هست.
+
+**متن آهنگ رو خودش پیدا می‌کنه؟**
+بله. اگر متن دستی یا فایل .lrc کنار آهنگ نباشد، پژواک متن هم‌زمان یا ساده را خودکار از LRCLIB رایگان می‌گیرد (فقط نام آهنگ و خواننده فرستاده می‌شود) و روی دستگاه کش می‌کند. می‌توانید متن را خودتان هم اضافه یا ویرایش کنید و زمان‌بندی کنید.
 
 </div>
 
@@ -183,6 +216,16 @@ Real app screenshots are coming soon to [`docs/screenshots/`](https://github.com
 - ✂️ Your audio files are never modified — covers, tags, themes and karaoke copies live in app-private storage or a folder you can see
 - 🔐 The private-playlist PIN is hashed and stays on the phone; it is never included in backups
 - 💾 Backups happen only when you choose, to a location you pick
+
+## ❓ Pezhvak FAQ
+
+**What is Pezhvak?** A free, open-source Persian music player for Android — a light local/offline music app with a fully Farsi RTL interface, synced on-artwork lyrics, karaoke vocal removal, custom themes, waveform seek and private playlists.
+
+**Is it free? Does it work offline?** Yes — completely free, no ads, no accounts, no tracking. Music playback is fully offline; the internet is only used for optional lyrics (LRCLIB), update checks and local-Wi-Fi Listen Together.
+
+**How do I install it?** [Download the latest APK](https://github.com/AnishtayiN/pezhvak/releases/latest), tap it, allow "install from unknown sources" if asked, and install. Android 7+; updates keep all your data. Full guide on the [Pezhvak website](https://pezhvak.anishtayin.loc.cc/#install).
+
+**Does it find lyrics automatically?** Yes — manual lyrics and sidecar .lrc files win; otherwise synced/plain lyrics are fetched automatically from free LRCLIB (only title + artist are sent) and cached on device. You can also add, edit and tap-sync lyrics yourself.
 
 ---
 

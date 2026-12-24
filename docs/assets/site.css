@@ -295,6 +295,17 @@ html[dir="ltr"] .phone { transform: rotate(2.5deg); }
 html[dir="rtl"] .marquee-track { animation-name: marqueeRtl; }
 @keyframes marqueeRtl { from { transform: translateX(0); } to { transform: translateX(50%); } }
 
+/* ---------- about / intro panel ---------- */
+.about-panel { max-width: 860px; margin-inline: auto; padding: 40px 44px; }
+.about-panel h2 { font-size: clamp(1.5rem, 3.2vw, 2.1rem); font-weight: 700; margin-bottom: 14px; background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.about-panel p { color: var(--dim); margin-bottom: 12px; }
+.about-panel p:last-child { margin-bottom: 0; }
+.about-panel strong { color: var(--text); font-weight: 600; }
+.about-panel a { color: var(--violet); font-weight: 600; border-bottom: 1px solid rgba(139,92,246,.35); transition: border-color .2s; }
+.about-panel a:hover { border-bottom-color: var(--pink); }
+html[data-theme="light"] .about-panel a { color: var(--violet); }
+@media (max-width: 620px) { .about-panel { padding: 28px 22px; } }
+
 /* ---------- feature cards ---------- */
 .features-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(255px, 1fr)); gap: 18px; }
 .feature {

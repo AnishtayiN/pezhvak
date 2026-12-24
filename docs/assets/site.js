@@ -188,11 +188,31 @@
       el.textContent = useFa ? toFa(s) + " MB" : s + " MB";
     });
     if (relInfo && relInfo.url) $$(".dl-link").forEach((a) => { a.href = relInfo.url; });
+    // Keep structured data in sync with the real latest release (never stale).
+    if (relInfo) {
+      const ld = document.getElementById("schema-graph");
+      if (ld) {
+        try {
+          const g = JSON.parse(ld.textContent);
+          const app = (g["@graph"] || []).find((n) => n["@type"] === "SoftwareApplication");
+          if (app) {
+            app.softwareVersion = relInfo.tag.replace(/^v/, "");
+            app.downloadUrl = relInfo.url;
+            app.installUrl = relInfo.url;
+            if (relInfo.sizeMb != null) app.fileSize = relInfo.sizeMb.toFixed(1) + "MB";
+            ld.textContent = JSON.stringify(g);
+          }
+        } catch (e) {}
+      }
+    }
   }
   async function loadRelease() {
     try {
       const cached = sessionStorage.getItem("pezhvak-release");
-      if (cached) { relInfo = JSON.parse(cached); renderVersion(); return; }
+      if (cached) {
+        const c = JSON.parse(cached);
+        if (c.ts && Date.now() - c.ts < 3600000) { relInfo = c; renderVersion(); return; }
+      }
     } catch (e) {}
     try {
       const res = await fetch("https://api.github.com/repos/AnishtayiN/pezhvak/releases/latest", { headers: { Accept: "application/vnd.github+json" } });
@@ -203,6 +223,7 @@
         tag: data.tag_name || "v6.2.0",
         url: apk ? apk.browser_download_url : RELEASES_FALLBACK,
         sizeMb: apk ? apk.size / (1024 * 1024) : null,
+        ts: Date.now(),
       };
       try { sessionStorage.setItem("pezhvak-release", JSON.stringify(relInfo)); } catch (e) {}
       renderVersion();
