@@ -15,7 +15,7 @@
 
 [![Release](https://img.shields.io/badge/Release-v6.2.0-8B5CF6?style=for-the-badge&logo=android&logoColor=white&labelColor=07080F)](https://github.com/AnishtayiN/pezhvak/releases/latest)
 [![Android](https://img.shields.io/badge/Android-3DDC84?style=for-the-badge&logo=android&logoColor=white&labelColor=07080F)](https://github.com/AnishtayiN/pezhvak/releases/latest)
-[![APK](https://img.shields.io/badge/APK-3.5%20MB-EC4899?style=for-the-badge&logo=files&logoColor=white&labelColor=07080F)](https://github.com/AnishtayiN/pezhvak/releases/latest)
+[![APK](https://img.shields.io/badge/APK-3.4%20MB-EC4899?style=for-the-badge&logo=files&logoColor=white&labelColor=07080F)](https://github.com/AnishtayiN/pezhvak/releases/latest)
 [![Persian RTL](https://img.shields.io/badge/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-RTL-38BDF8?style=for-the-badge&labelColor=07080F)](https://github.com/AnishtayiN/pezhvak#fa)
 
 </div>

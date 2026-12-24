@@ -183,7 +183,7 @@
     });
     $$(".size-text").forEach((el) => {
       const useFa = el.closest(".l-fa") ? true : el.closest(".l-en") ? false : fa;
-      if (sizeMb == null) { el.textContent = useFa ? "≈ ۳٫۵ MB" : "≈ 3.5 MB"; return; }
+      if (sizeMb == null) { el.textContent = useFa ? "≈ ۳٫۴ MB" : "≈ 3.4 MB"; return; }
       const s = sizeMb.toFixed(1);
       el.textContent = useFa ? toFa(s) + " MB" : s + " MB";
     });
