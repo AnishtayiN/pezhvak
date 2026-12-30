@@ -12,8 +12,8 @@ android {
         applicationId = "ava.music"
         minSdk = 24
         targetSdk = 34
-        versionCode = 8
-        versionName = "6.2.0"
+        versionCode = 9
+        versionName = "6.3.0"
         resourceConfigurations += listOf("fa")
     }
 

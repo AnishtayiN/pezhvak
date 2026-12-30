@@ -744,12 +744,21 @@ private fun ControlsRow(vm: AppViewModel, playing: Boolean, shuffle: Boolean, re
                 .clickable(playInteraction, ripple()) { vm.togglePlayPause() },
             contentAlignment = Alignment.Center,
         ) {
-            Icon(
-                if (playing) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
-                if (playing) "توقف" else "پخش",
-                Modifier.size(40.dp),
-                tint = Color.White,
-            )
+            AnimatedContent(
+                targetState = playing,
+                transitionSpec = {
+                    (scaleIn(tween(220), initialScale = 0.72f) + fadeIn(tween(180))) togetherWith
+                        (scaleOut(tween(150), targetScale = 0.72f) + fadeOut(tween(120)))
+                },
+                label = "playPauseMorph",
+            ) { isPlaying ->
+                Icon(
+                    if (isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
+                    if (isPlaying) "توقف" else "پخش",
+                    Modifier.size(40.dp),
+                    tint = Color.White,
+                )
+            }
         }
         IconButton(onClick = { vm.next() }, modifier = Modifier.size(52.dp)) {
             Icon(Icons.Rounded.SkipNext, "بعدی", Modifier.size(36.dp).rtlMirror())

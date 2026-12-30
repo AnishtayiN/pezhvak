@@ -81,7 +81,7 @@ fun GlassCard(
             .then(
                 // Frosted depth: a faint top-light sheen on strong glass (dark theme).
                 if (strong && extras.isDark) Modifier.background(
-                    Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.05f), Color.Transparent))
+                    Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.065f), Color.Transparent))
                 ) else Modifier
             )
             .then(

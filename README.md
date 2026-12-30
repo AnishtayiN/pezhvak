@@ -17,7 +17,7 @@
 
 <br/>
 
-[![آخرین نسخه پژواک | Latest Pezhvak release v6.2.0](https://img.shields.io/badge/Release-v6.2.0-8B5CF6?style=for-the-badge&logo=android&logoColor=white&labelColor=07080F)](https://github.com/AnishtayiN/pezhvak/releases/latest)
+[![آخرین نسخه پژواک | Latest Pezhvak release v6.3.0](https://img.shields.io/badge/Release-v6.3.0-8B5CF6?style=for-the-badge&logo=android&logoColor=white&labelColor=07080F)](https://github.com/AnishtayiN/pezhvak/releases/latest)
 [![پشتیبانی اندروید ۷ به بالا | Android 7+ support](https://img.shields.io/badge/Android-3DDC84?style=for-the-badge&logo=android&logoColor=white&labelColor=07080F)](https://github.com/AnishtayiN/pezhvak/releases/latest)
 [![حجم APK پژواک ۳٫۴ مگابایت | Pezhvak APK size 3.4 MB](https://img.shields.io/badge/APK-3.4%20MB-EC4899?style=for-the-badge&logo=files&logoColor=white&labelColor=07080F)](https://github.com/AnishtayiN/pezhvak/releases/latest)
 [![رابط فارسی راست‌به‌چپ | Persian RTL interface](https://img.shields.io/badge/%D9%81%D8%A7%D8%B1%D8%B3%DB%8C-RTL-38BDF8?style=for-the-badge&labelColor=07080F)](https://github.com/AnishtayiN/pezhvak#fa)
@@ -55,7 +55,7 @@
 
 | | ویژگی | توضیح |
 |---|---|---|
-| 🎨 | **تم‌های آماده و تم دلخواه من** | ۶ تم کامل و خیره‌کننده: «پژواک» (شفق بنفش–صورتی–آبی)، «نیمه‌شب طلایی»، «اقیانوس»، «غروب»، «مینیمال روشن»، «نئون سایبری» — با پیش‌نمایش زنده و اعمال یک‌ضربه‌ای. سازنده تم دلخواه: رنگ اصلی/تأکید/گرادیان (چرخ رنگ + کد Hex + پالت از کاور)، پس‌زمینه شفق/شیشه/ساده/کاور محو/عکس گالری با محو و تیرگی، شفافیت شیشه، گردی گوشه‌ها، درخشش، اندازه فونت، ویژوالایزر و سبک مینی‌پلیر/نویگیشن. ذخیره چند تم نام‌دار، ویرایش/کپی/حذف، خروجی/ورودی فایل تم، بررسی خودکار کنتراست، اعمال فوری همه‌جا |
+| 🎨 | **تم‌های آماده و تم دلخواه من** | ۷ تم کامل و خیره‌کننده، از جمله «سینمایی» با شفق بنفش–صورتی–فیروزه‌ای، «پژواک»، «نیمه‌شب طلایی»، «اقیانوس»، «غروب»، «مینیمال روشن» و «نئون سایبری» — با پیش‌نمایش زنده و اعمال یک‌ضربه‌ای. سازنده تم دلخواه: رنگ اصلی/تأکید/گرادیان (چرخ رنگ + کد Hex + پالت از کاور)، پس‌زمینه شفق/شیشه/ساده/کاور محو/عکس گالری با محو و تیرگی، شفافیت شیشه، گردی گوشه‌ها، درخشش، اندازه فونت، ویژوالایزر و سبک مینی‌پلیر/نویگیشن. ذخیره چند تم نام‌دار، ویرایش/کپی/حذف، خروجی/ورودی فایل تم، بررسی خودکار کنتراست، اعمال فوری همه‌جا |
 | ⬆️ | **به‌روزرسانی داخل برنامه** | بررسی روزانه (یا دستی از تنظیمات)؛ دیالوگ فارسی با یادداشت نسخه، «دانلود و نصب» با نوار پیشرفت، راهنمای اجازه نصب، «بعداً» و «این نسخه را نشان نده». آفلاین ساکت؛ بدون اجبار و ردیابی |
 | 🌈 | **رنگ پویا از کاور** | رنگ هر آهنگ از کاورش استخراج می‌شود و پلیر، مینی‌پلیر و دکمه‌ها را هم‌رنگ می‌کند — قابل خاموش کردن در هر تم |
 | 🖼️ | **کاور دلخواه هر آهنگ** | انتخاب عکس، برش مربع با بزرگ‌نمایی و جابه‌جایی؛ نمایش در همه‌جا حتی اعلان، صفحه قفل و ویجت؛ کاور فهرست‌ها هم قابل تغییر است |
@@ -86,7 +86,7 @@
 
 <div align="center">
 
-### [⬇️ دانلود پژواک ۶٫۲٫۰ (pezhvak-v6.2.0.apk)](https://github.com/AnishtayiN/pezhvak/releases/download/v6.2.0/pezhvak-v6.2.0.apk)
+### [⬇️ دانلود پژواک ۶٫۳٫۰ (pezhvak-v6.3.0.apk)](https://github.com/AnishtayiN/pezhvak/releases/download/v6.3.0/pezhvak-v6.3.0.apk)
 
 [همه نسخه‌ها در Releases](https://github.com/AnishtayiN/pezhvak/releases)
 
@@ -156,7 +156,7 @@
 
 | | Feature | Details |
 |---|---|---|
-| 🎨 | **Ready presets + custom theme builder** | 6 complete, gorgeous themes: "Pezhvak" (purple–pink–blue aurora glass), "Golden Midnight" (black + gold), "Ocean" (deep blue/teal), "Sunset" (orange–pink), "Minimal Light", "Cyber Neon" — live preview cards, one-tap apply, smooth crossfade. Build your own: primary/accent/gradient colors (color wheel + hex + palette from the cover), background (aurora/glass/solid/blurred cover/gallery photo with blur & darken sliders), glass transparency, corner radius, glow, font size, visualizer style/color, mini player & nav style. Save multiple named themes, edit/duplicate/delete, export/import theme files, automatic contrast check, instant app-wide apply |
+| 🎨 | **Ready presets + custom theme builder** | 7 complete, gorgeous themes, including the new "Cinematic" aurora (violet–pink–teal), plus "Pezhvak", "Golden Midnight", "Ocean", "Sunset", "Minimal Light" and "Cyber Neon" — live preview cards, one-tap apply, smooth crossfade. Build your own: primary/accent/gradient colors (color wheel + hex + palette from the cover), background (aurora/glass/solid/blurred cover/gallery photo with blur & darken sliders), glass transparency, corner radius, glow, font size, visualizer style/color, mini player & nav style. Save multiple named themes, edit/duplicate/delete, export/import theme files, automatic contrast check, instant app-wide apply |
 | ⬆️ | **In-app updates** | Daily (or manual) check of GitHub Releases; Persian dialog with release notes, "Download & install" with a progress bar, install-permission guidance, "Later" and "Don't show this version". Silent when offline; never forced, no tracking |
 | 🌈 | **Dynamic artwork colors** | Each song's colors tint the player, mini player, progress and buttons — can be disabled per theme |
 | 🖼️ | **Custom cover per song** | Pick a photo, square-crop with zoom & drag; shown everywhere — lists, notification, lock screen, widgets; playlist covers too |
@@ -187,7 +187,7 @@
 
 <div align="center">
 
-### [⬇️ Download Pezhvak 6.2.0 (pezhvak-v6.2.0.apk)](https://github.com/AnishtayiN/pezhvak/releases/download/v6.2.0/pezhvak-v6.2.0.apk)
+### [⬇️ Download Pezhvak 6.3.0 (pezhvak-v6.3.0.apk)](https://github.com/AnishtayiN/pezhvak/releases/download/v6.3.0/pezhvak-v6.3.0.apk)
 
 [All releases](https://github.com/AnishtayiN/pezhvak/releases)
 

@@ -437,7 +437,11 @@ private fun AppRoot(vm: AppViewModel) {
                         Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background.copy(alpha = extras.bgDarken)))
                     }
                 }
-                0 -> AmbientGlow(playing = playerUi.isPlaying, Modifier.fillMaxSize())
+                0 -> AmbientGlow(
+                    playing = playerUi.isPlaying,
+                    palette = listOf(artColors.primary, artColors.secondary, artColors.primary.copy(alpha = 0.78f)),
+                    modifier = Modifier.fillMaxSize(),
+                )
                 // 1 = solid: nothing behind the Surface background
             }
         }

@@ -41,6 +41,13 @@ data class ThemeSpec(
             bg = 0xFF07080F, bg2 = 0xFF0D0F1A, surface = 0xFF171A29,
             text = 0xFFF6F4FC, textDim = 0xFFABA6C4, dark = true,
         )
+        val CINEMATIC = ThemeSpec(
+            id = "cinematic", name = "سینمایی",
+            primary = 0xFFB7A4FF, accent = 0xFFFF7AA2, accent2 = 0xFF65E6D5,
+            bg = 0xFF080914, bg2 = 0xFF111326, surface = 0xFF20213A,
+            text = 0xFFF8F7FF, textDim = 0xFFB9B7D0, dark = true,
+            glass = 0.62f, glow = 0.92f, corner = 26,
+        )
         val MIDNIGHT = ThemeSpec(
             id = "midnight", name = "نیمه‌شب طلایی",
             primary = 0xFFE8B84B, accent = 0xFFB8860B, accent2 = 0xFFF5D78E,
@@ -77,7 +84,7 @@ data class ThemeSpec(
             glass = 0.35f, glow = 1f, corner = 14,
         )
 
-        val PRESETS = listOf(PEZHVAK, MIDNIGHT, OCEAN, SUNSET, LIGHT, NEON)
+        val PRESETS = listOf(PEZHVAK, CINEMATIC, MIDNIGHT, OCEAN, SUNSET, LIGHT, NEON)
 
         fun preset(id: String): ThemeSpec? = PRESETS.find { it.id == id }
     }

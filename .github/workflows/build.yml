@@ -62,7 +62,11 @@ jobs:
           VERSION="${GITHUB_REF_NAME}"
           cp app/build/outputs/apk/release/app-release.apk "pezhvak-${VERSION}.apk"
           cat > release-notes.md <<'EOF'
-          ## پژواک ۶٫۲٫۰
+          ## پژواک ۶٫۳٫۰ · طراحی سینمایی / Cinematic redesign
+
+          **فارسی:** نسخه ۶٫۳٫۰ هویت بصری پژواک را عمیق‌تر و سینمایی‌تر می‌کند: شفق‌های زنده با رنگ‌های استخراج‌شده از کاور، شیشه‌ٔ چندلایه، درخشش نرم، انیمیشن مورف پخش/توقف، و تم آمادهٔ جدید «سینمایی». همه‌چیز برای RTL فارسی، گوشی‌های ضعیف و مصرف کم طراحی شده و قابلیت‌های آفلاین و پخش محلی حفظ شده‌اند.
+
+          **English:** v6.3.0 gives Pezhvak a deeper cinematic identity: artwork-driven ambient auroras, layered glass surfaces, softer glow, a smooth play/pause morph, and a new Cinematic preset. It stays RTL-first, lightweight and offline-first, with existing playback, lyrics, queue and privacy features preserved.
 
           **متن آهنگ روی کاور — انتخابی:** حالا خودتان انتخاب می‌کنید متن آهنگ در صفحه پخش کجا باشد: «روی کاور»، «بخش جدا» یا «خاموش». انتخاب هم در تنظیمات هست و هم با دکمه متن در صفحه پخش با یک انتخاب‌گر کوچک در دسترس است و بین اجراها ماندگار می‌شود و در پشتیبان‌گیری هم ذخیره می‌شود.
 

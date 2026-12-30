@@ -98,7 +98,7 @@ fun AvaTheme(spec: ThemeSpec, content: @Composable () -> Unit) {
     val glassBase = if (dark) Color.White else Color.White
     val glass = animColor(glassBase.copy(alpha = glassAlpha))
     val glassStrong = animColor(glassBase.copy(alpha = (glassAlpha * 1.7f).coerceAtMost(0.96f)))
-    val border = animColor((if (dark) Color.White else Color(spec.text)).copy(alpha = if (dark) 0.13f else 0.08f))
+    val border = animColor((if (dark) Color.White else Color(spec.text)).copy(alpha = if (dark) 0.15f else 0.08f))
 
     val accentA = animColor(Color(spec.primary))
     val accentB = animColor(Color(spec.accent))

@@ -175,7 +175,7 @@
   let relInfo = null;
   function renderVersion() {
     const fa = html.lang === "fa";
-    const ver = relInfo ? relInfo.tag.replace(/^v/, "") : "6.2.0";
+    const ver = relInfo ? relInfo.tag.replace(/^v/, "") : "6.3.0";
     const sizeMb = relInfo ? relInfo.sizeMb : null;
     $$(".ver-text").forEach((el) => {
       const useFa = el.closest(".l-fa") ? true : el.closest(".l-en") ? false : fa;
@@ -220,7 +220,7 @@
       const data = await res.json();
       const apk = (data.assets || []).find((a) => /\.apk$/i.test(a.name));
       relInfo = {
-        tag: data.tag_name || "v6.2.0",
+        tag: data.tag_name || "v6.3.0",
         url: apk ? apk.browser_download_url : RELEASES_FALLBACK,
         sizeMb: apk ? apk.size / (1024 * 1024) : null,
         ts: Date.now(),

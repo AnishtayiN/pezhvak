@@ -1,6 +1,7 @@
 package ava.music.ui.components
 
 import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.infiniteRepeatable
@@ -24,11 +25,19 @@ import kotlin.math.sin
  * even on mid-range devices.
  */
 @Composable
-fun AmbientGlow(playing: Boolean, modifier: Modifier = Modifier) {
+fun AmbientGlow(
+    playing: Boolean,
+    modifier: Modifier = Modifier,
+    palette: List<Color>? = null,
+) {
     val extras = LocalAvaExtras.current
-    val c0 = extras.gradientColors[0]
-    val c1 = extras.gradientColors[1]
-    val c2 = extras.gradientColors[2]
+    val fallback = extras.gradientColors
+    val target0 = palette?.getOrNull(0) ?: fallback[0]
+    val target1 = palette?.getOrNull(1) ?: fallback[1]
+    val target2 = palette?.getOrNull(2) ?: fallback[2]
+    val c0 by animateColorAsState(target0, tween(900), label = "ambientColor0")
+    val c1 by animateColorAsState(target1, tween(900), label = "ambientColor1")
+    val c2 by animateColorAsState(target2, tween(900), label = "ambientColor2")
     val dark = extras.isDark
 
     val transition = rememberInfiniteTransition(label = "ambient")
